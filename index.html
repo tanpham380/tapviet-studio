@@ -42,10 +42,14 @@
             font-style: normal;
         }
         @font-face {
-            font-family: 'HP001 5 hàng 1 ô ly';
-            src: url('front/HP001_5_hang_1_o_ly.ttf') format('truetype'),
-                 local('HP001 5 hàng 1 ô ly'), local('HP001_5_hang_1_o_ly'), local('AnyConv.com__HP001_5_hang_1_o_ly');
+            font-family: 'HP001 5 hàng n5h';
+            src: url('front/HP001_n5h.ttf') format('truetype');
         }
+        @font-face {
+            font-family: 'HP001 5 hàng b5h';
+            src: url('front/HP001_b5h.ttf') format('truetype');
+        }
+
         @font-face {
             font-family: 'HP001 4 hàng';
             src: url('front/HP001_4_hang_normal.ttf') format('truetype'),
@@ -65,15 +69,31 @@
             font-style: normal;
         }
         @font-face {
-            font-family: 'HP001 4 hang 1 ô ly';
-            src: url('front/HP001_4_hang_1_o_ly.ttf') format('truetype'),
-                 local('HP001 4 hang 1 ô ly'), local('HP001_4_hang_1_o_ly'), local('AnyConv.com__HP001_4_hang_1_o_ly');
+            font-family: 'HP001 4 hàng n4h';
+            src: url('front/HP001_n4h.ttf') format('truetype');
         }
         @font-face {
-            font-family: 'HP001 4 hàng 2 ô ly';
-            src: url('front/HP001_4_hang_2_o_ly.ttf') format('truetype'),
-                 local('HP001 4 hàng 2 ô ly'), local('HP001_4_hang_2_o_ly'), local('AnyConv.com__HP001_4_hang_2_o_ly');
+            font-family: 'HP001 4 hàng b4h';
+            src: url('front/HP001_b4h.ttf') format('truetype');
         }
+        @font-face {
+            font-family: 'HP001 4 hàng chưa';
+            src: url('front/HP001_n4h chua.ttf') format('truetype');
+        }
+        @font-face {
+            font-family: 'HP001 4 hàng bold chưa';
+            src: url('front/HP001_b4h chua.ttf') format('truetype');
+        }
+        @font-face {
+            font-family: 'HL Học Trò';
+            src: url('front/HLHOCTRO.TTF') format('truetype');
+        }
+        @font-face {
+            font-family: 'HP001 TD 4 hàng';
+            src: url('front/HP001TD4H.ttf') format('truetype');
+        }
+
+
 
         * {
             box-sizing: border-box;
@@ -461,11 +481,18 @@
         <div class="form-group">
             <label>Font chữ tiểu học</label>
             <select id="font-family-select" onchange="updateFontFamilySelect()">
-                <option value="HP001 5 hàng">HP001 5 hàng</option>
-                <option value="HP001 5 hàng 1 ô ly">HP001 5 hàng 1 ô ly</option>
-                <option value="HP001 4 hàng">HP001 4 hàng</option>
-                <option value="HP001 4 hang 1 ô ly">HP001 4 hang 1 ô ly</option>
-                <option value="HP001 4 hàng 2 ô ly">HP001 4 hàng 2 ô ly</option>
+                <option value="HP001 5 hàng">HP001 5 hàng (Normal)</option>
+                <option value="HP001 5 hàng bold">HP001 5 hàng (Bold)</option>
+                <option value="HP001 5 hàng n5h">HP001 n5h</option>
+                <option value="HP001 5 hàng b5h">HP001 b5h</option>
+                <option value="HP001 4 hàng">HP001 4 hàng (Normal)</option>
+                <option value="HP001 4 hàng bold">HP001 4 hàng (Bold)</option>
+                <option value="HP001 4 hàng n4h">HP001 n4h</option>
+                <option value="HP001 4 hàng b4h">HP001 b4h</option>
+                <option value="HP001 4 hàng chưa">HP001 4 hàng (Chưa)</option>
+                <option value="HP001 4 hàng bold chưa">HP001 4 hàng (Bold Chưa)</option>
+                <option value="HL Học Trò">HL Học Trò</option>
+                <option value="HP001 TD 4 hàng">HP001 TD 4 hàng</option>
             </select>
         </div>
 
