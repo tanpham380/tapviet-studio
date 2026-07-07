@@ -23,75 +23,19 @@
         }
 
         /* Font files loaded from front/ directory */
-        @font-face {
-            font-family: 'HP001 5 hàng';
-            src: url('front/HP001_5_hang_normal.ttf') format('truetype'),
-                 url('front/HP001_5_hang_bold.ttf') format('truetype'),
-                 url('front/HP0015HN.ttf') format('truetype'),
-                 url('front/HP0015HB.ttf') format('truetype'),
-                 local('HP001 5 hàng'), local('HP001_5_hang'), local('AnyConv.com__HP001_5_hang_bold'), local('HP001-Bold'), local('HP001');
-            font-weight: normal;
-            font-style: normal;
-        }
-        @font-face {
-            font-family: 'HP001 5 hàng bold';
-            src: url('front/HP001_5_hang_bold.ttf') format('truetype'),
-                 url('front/HP0015HB.ttf') format('truetype'),
-                 local('HP001 5 hàng bold'), local('HP001_5_hang_bold');
-            font-weight: bold;
-            font-style: normal;
-        }
-        @font-face {
-            font-family: 'HP001 5 hàng n5h';
-            src: url('front/HP001_n5h.ttf') format('truetype');
-        }
-        @font-face {
-            font-family: 'HP001 5 hàng b5h';
-            src: url('front/HP001_b5h.ttf') format('truetype');
-        }
-
-        @font-face {
-            font-family: 'HP001 4 hàng';
-            src: url('front/HP001_4_hang_normal.ttf') format('truetype'),
-                 url('front/HP001_4_hang_bold.ttf') format('truetype'),
-                 url('front/HP0014HN.ttf') format('truetype'),
-                 url('front/HP0014HB.ttf') format('truetype'),
-                 local('HP001 4 hàng'), local('HP001_4_hang'), local('AnyConv.com__HP001_4_hang_normal'), local('AnyConv.com__HP001_4_hang_bold'), local('HP001_4_hang_bold');
-            font-weight: normal;
-            font-style: normal;
-        }
-        @font-face {
-            font-family: 'HP001 4 hàng bold';
-            src: url('front/HP001_4_hang_bold.ttf') format('truetype'),
-                 url('front/HP0014HB.ttf') format('truetype'),
-                 local('HP001 4 hàng bold'), local('HP001_4_hang_bold');
-            font-weight: bold;
-            font-style: normal;
-        }
-        @font-face {
-            font-family: 'HP001 4 hàng n4h';
-            src: url('front/HP001_n4h.ttf') format('truetype');
-        }
-        @font-face {
-            font-family: 'HP001 4 hàng b4h';
-            src: url('front/HP001_b4h.ttf') format('truetype');
-        }
-        @font-face {
-            font-family: 'HP001 4 hàng chưa';
-            src: url('front/HP001_n4h chua.ttf') format('truetype');
-        }
-        @font-face {
-            font-family: 'HP001 4 hàng bold chưa';
-            src: url('front/HP001_b4h chua.ttf') format('truetype');
-        }
-        @font-face {
-            font-family: 'HL Học Trò';
-            src: url('front/HLHOCTRO.TTF') format('truetype');
-        }
-        @font-face {
-            font-family: 'HP001 TD 4 hàng';
-            src: url('front/HP001TD4H.ttf') format('truetype');
-        }
+        /* Mỗi @font-face chỉ có 1 url() — tránh lỗi CORS và tăng tốc độ load */
+        /* font-display: swap giúp chữ hiển thị ngay bằng font dự phòng nếu font chưa tải xong */
+        @font-face { font-family: 'HP001 5 hàng thường'; src: url('front/HP001-5-hang-thuong.ttf') format('truetype'); font-display: swap; }
+        @font-face { font-family: 'HP001 5 hàng đậm'; src: url('front/HP001-5-hang-dam.ttf') format('truetype'); font-display: swap; }
+        @font-face { font-family: 'HP001 5 hàng thanh đậm'; src: url('front/HP001-5-hang-thanh-dam.ttf') format('truetype'); font-display: swap; }
+        @font-face { font-family: 'HP001 5 hàng đậm nét'; src: url('front/HP001-5-hang-dam-net.ttf') format('truetype'); font-display: swap; }
+        @font-face { font-family: 'HP001 4 hàng thường'; src: url('front/HP001-4-hang-thuong.ttf') format('truetype'); font-display: swap; }
+        @font-face { font-family: 'HP001 4 hàng đậm'; src: url('front/HP001-4-hang-dam.ttf') format('truetype'); font-display: swap; }
+        @font-face { font-family: 'HP001 4 hàng thanh đậm'; src: url('front/HP001-4-hang-thanh-dam.ttf') format('truetype'); font-display: swap; }
+        @font-face { font-family: 'HP001 4 hàng đậm nét'; src: url('front/HP001-4-hang-dam-net.ttf') format('truetype'); font-display: swap; }
+        @font-face { font-family: 'HP001 4 hàng thanh đậm chưa'; src: url('front/HP001-4-hang-thanh-dam-chua.ttf') format('truetype'); font-display: swap; }
+        @font-face { font-family: 'HP001 4 hàng đậm nét chưa'; src: url('front/HP001-4-hang-dam-net-chua.ttf') format('truetype'); font-display: swap; }
+        @font-face { font-family: 'HP001 TD 4 hàng'; src: url('front/HP001-TD-4-hang.ttf') format('truetype'); font-display: swap; }
 
 
 
@@ -464,17 +408,23 @@
             }
             .a4-page {
                 box-shadow: none !important;
-                margin: 0 !important;
+                margin: 0 auto !important;
                 border: none !important;
-                width: 100% !important;
-                max-width: 100% !important;
-                height: 100vh !important;
+                width: 210mm !important;
+                height: 297mm !important;
                 page-break-after: always;
                 page-break-inside: avoid;
                 position: relative !important;
                 top: 0 !important;
                 left: 0 !important;
                 transform: none !important;
+            }
+            .a4-page.landscape {
+                width: 297mm !important;
+                height: 210mm !important;
+            }
+            .a4-page:last-child {
+                page-break-after: auto;
             }
             #floating-input, .interactive-row-overlay, .zoom-toolbar {
                 display: none !important;
@@ -519,6 +469,7 @@
                 <option value="blue">Xanh dương (Học sinh)</option>
                 <option value="purple">Tím mực học trò</option>
                 <option value="gray">Xám nhạt</option>
+                <option value="black">Đen (Đậm nét)</option>
             </select>
         </div>
 
@@ -565,17 +516,16 @@
         <div class="form-group">
             <label>Font chữ tiểu học</label>
             <select id="font-family-select" onchange="updateFontFamilySelect()">
-                <option value="HP001 5 hàng">HP001 5 hàng (Normal)</option>
-                <option value="HP001 5 hàng bold">HP001 5 hàng (Bold)</option>
-                <option value="HP001 5 hàng n5h">HP001 n5h</option>
-                <option value="HP001 5 hàng b5h">HP001 b5h</option>
-                <option value="HP001 4 hàng">HP001 4 hàng (Normal)</option>
-                <option value="HP001 4 hàng bold">HP001 4 hàng (Bold)</option>
-                <option value="HP001 4 hàng n4h">HP001 n4h</option>
-                <option value="HP001 4 hàng b4h">HP001 b4h</option>
-                <option value="HP001 4 hàng chưa">HP001 4 hàng (Chưa)</option>
-                <option value="HP001 4 hàng bold chưa">HP001 4 hàng (Bold Chưa)</option>
-                <option value="HL Học Trò">HL Học Trò</option>
+                <option value="HP001 5 hàng thường">HP001 5 hàng (Thường)</option>
+                <option value="HP001 5 hàng đậm">HP001 5 hàng (Đậm)</option>
+                <option value="HP001 5 hàng thanh đậm">HP001 5 hàng (Thanh đậm)</option>
+                <option value="HP001 5 hàng đậm nét">HP001 5 hàng (Đậm nét)</option>
+                <option value="HP001 4 hàng thường">HP001 4 hàng (Thường)</option>
+                <option value="HP001 4 hàng đậm">HP001 4 hàng (Đậm)</option>
+                <option value="HP001 4 hàng thanh đậm">HP001 4 hàng (Thanh đậm)</option>
+                <option value="HP001 4 hàng đậm nét">HP001 4 hàng (Đậm nét)</option>
+                <option value="HP001 4 hàng thanh đậm chưa">HP001 4 hàng (Thanh đậm chưa)</option>
+                <option value="HP001 4 hàng đậm nét chưa">HP001 4 hàng (Đậm nét chưa)</option>
                 <option value="HP001 TD 4 hàng">HP001 TD 4 hàng</option>
             </select>
         </div>
@@ -610,6 +560,8 @@
                 <option value="solid-all">Chữ viết thường nét liền</option>
             </select>
         </div>
+
+        <!-- Khoảng cách từ do font chữ HP001 tự xử lý theo chuẩn BGD -->
 
         <div class="form-group">
             <label>Nét bút tập đồ (khi in)</label>
@@ -697,6 +649,16 @@
         let calculatedRowPositions = []; // Stores layout positions of rows for a single page
         let _isRebuilding = false; // Flag to prevent blur from clearing activeRow during DOM rebuild
 
+        // Tải trước tất cả font chữ — trình duyệt hay bỏ lỡ việc load font từ @font-face trong SVG
+        async function loadAllFonts() {
+            const fonts = [
+                'HP001 5 hàng thường', 'HP001 5 hàng đậm', 'HP001 5 hàng thanh đậm', 'HP001 5 hàng đậm nét',
+                'HP001 4 hàng thường', 'HP001 4 hàng đậm', 'HP001 4 hàng thanh đậm', 'HP001 4 hàng đậm nét',
+                'HP001 4 hàng thanh đậm chưa', 'HP001 4 hàng đậm nét chưa', 'HP001 TD 4 hàng',
+            ];
+            await Promise.allSettled(fonts.map(f => document.fonts.load(`12px "${f}"`)));
+        }
+
         // Font selection and Auto-Calibration
         function updateFontFamilySelect() {
             const fontSelect = document.getElementById('font-family-select').value;
@@ -705,7 +667,8 @@
             const gridTypeSelect = document.getElementById('grid-type-select');
             if (fontSelect.includes('5 hàng')) {
                 gridTypeSelect.value = "5";
-            } else if (fontSelect.includes('4 hàng') || fontSelect.includes('4 hang')) {
+            } else if (fontSelect.includes('4 hàng') || fontSelect.includes('4 hang') ||
+                       fontSelect.includes('HP001 TD')) {
                 gridTypeSelect.value = "4";
             }
             
@@ -810,15 +773,19 @@
         function updateGridType() {
             const gridType = document.getElementById('grid-type-select').value;
             const fontSelect = document.getElementById('font-family-select');
+            const currentFont = fontSelect.value;
             
             // Automatically select matching font to prevent mismatch
+            const is4LineFont = currentFont.includes('4 hàng') || currentFont.includes('4 hang') ||
+                                currentFont.includes('HP001 TD');
+            
             if (gridType === "5") {
-                if (!fontSelect.value.includes('5 hàng')) {
-                    fontSelect.value = "HP001 5 hàng";
+                if (!currentFont.includes('5 hàng')) {
+                    fontSelect.value = "HP001 5 hàng thường";
                 }
             } else if (gridType === "4") {
-                if (!fontSelect.value.includes('4 hàng') && !fontSelect.value.includes('4 hang')) {
-                    fontSelect.value = "HP001 4 hàng";
+                if (!is4LineFont) {
+                    fontSelect.value = "HP001 4 hàng thường";
                 }
             }
             
@@ -875,11 +842,15 @@
 
             // Geometry calculations for HP001 baseline
             const fontSize = Math.round(cellSize * fontMultiplier);
+            // Visual padding: shift text right by 15% of a cell so it doesn't touch vertical grid lines
+            const xPadding = cellSize * 0.15;
             
             // Calculate proportional trace pen width based on standard size 29 (cellSize 10 * scale 2.9)
             const basePenWidth = parseFloat(tracePenWidth) || 0.4;
             const scaleFactor = fontSize / 29;
             const finalTraceWidth = (basePenWidth * scaleFactor).toFixed(3) + "mm";
+            // Proportional dash array so dashed lines scale with font size
+            const traceDash = Math.max(1.5, scaleFactor * 2).toFixed(1);
 
             const hOffset = 0; 
             const letterSpacing = 0;
@@ -892,24 +863,29 @@
             // Colors configuration
             let majorColor = '#0066cc';
             let minorColor = '#0066cc';
-            let majorOpacity = 0.4;
-            let minorOpacity = 0.18;
+            let majorOpacity = 0.5;
+            let minorOpacity = 0.3;
             
             if (colorName === 'green') {
                 majorColor = '#107c41';
                 minorColor = '#107c41';
-                majorOpacity = 0.45;
-                minorOpacity = 0.18;
+                majorOpacity = 0.55;
+                minorOpacity = 0.3;
             } else if (colorName === 'purple') {
                 majorColor = '#800080';
                 minorColor = '#800080';
-                majorOpacity = 0.35;
-                minorOpacity = 0.15;
+                majorOpacity = 0.5;
+                minorOpacity = 0.28;
             } else if (colorName === 'gray') {
                 majorColor = '#64748b';
                 minorColor = '#64748b';
-                majorOpacity = 0.4;
-                minorOpacity = 0.15;
+                majorOpacity = 0.5;
+                minorOpacity = 0.25;
+            } else if (colorName === 'black') {
+                majorColor = '#1a1a1a';
+                minorColor = '#1a1a1a';
+                majorOpacity = 0.6;
+                minorOpacity = 0.35;
             }
 
             let dashAttr = '1,2';
@@ -964,6 +940,23 @@
                 const newRequiredCount = pageCount * linesPerPage;
                 while (lines.length < newRequiredCount) {
                     lines.push(" ");
+                }
+            }
+            
+            // Trim trailing pages that have no real content (all whitespace)
+            while (pageCount > 1) {
+                const startIdx = (pageCount - 1) * linesPerPage;
+                let pageHasContent = false;
+                for (let i = startIdx; i < startIdx + linesPerPage; i++) {
+                    if (lines[i] !== undefined && lines[i].trim() !== '') {
+                        pageHasContent = true;
+                        break;
+                    }
+                }
+                if (!pageHasContent) {
+                    pageCount--;
+                } else {
+                    break;
                 }
             }
 
@@ -1041,11 +1034,13 @@
                                 const interval = parseInt(document.getElementById('letter-interval-select').value) || 5;
                                 
                                 const startCol = (showRedLine ? 5 : 0) + leadingSpaces;
-                                const totalCols = Math.floor((pageWidth - marginRight) / cellSize);
+                                const charWidth = getTextWidth(char, `'${fontSelect}', cursive`, fontSize);
                                 
+                                let col = startCol;
                                 let count = 0;
-                                for (let col = startCol; col < totalCols; col += interval) {
-                                    const x = col * cellSize + hOffset;
+                                while (true) {
+                                    const x = col * cellSize + hOffset + xPadding;
+                                    if (x + charWidth > pageWidth - marginRight) break;
                                     const isFirst = (count === 0);
                                     
                                     let textAttrs = `fill="${textColor}"`;
@@ -1053,52 +1048,50 @@
                                         if (!isFirst) continue;
                                     } else if (rowStyle === 'model-trace') {
                                         if (!isFirst) {
-                                            textAttrs = `fill="none" stroke="${textColor}" stroke-opacity="0.75" stroke-width="${finalTraceWidth}" stroke-dasharray="2,2"`;
+                                            textAttrs = `fill="none" stroke="${textColor}" stroke-opacity="0.75" stroke-width="${finalTraceWidth}" stroke-dasharray="${traceDash},${traceDash}"`;
                                         }
                                     } else if (rowStyle === 'trace-all') {
-                                        textAttrs = `fill="none" stroke="${textColor}" stroke-opacity="0.75" stroke-width="${finalTraceWidth}" stroke-dasharray="2,2"`;
+                                        textAttrs = `fill="none" stroke="${textColor}" stroke-opacity="0.75" stroke-width="${finalTraceWidth}" stroke-dasharray="${traceDash},${traceDash}"`;
                                     }
                                     
                                     svgHtml += `<text x="${x}" y="${baselineY}" xml:space="preserve" font-family="'${fontSelect}', cursive" font-size="${fontSize}" dominant-baseline="alphabetic" ${textAttrs}>${char}</text>`;
                                     count++;
+                                    col += interval;
                                 }
                             }
                         } else {
-                            if (practiceMode === 'sentence' && rowStyle === 'model-trace') {
-                                // Model-trace for sentence mode:
-                                // 1. Render text once as solid model (chữ mẫu)
-                                // 2. Then repeat it as dashed trace (tập đồ) as many times as fits
+                            // ====== SENTENCE MODE – Render nguyên bản 1 thẻ <text> ======
+                            // Font HP001 đã xử lý khoảng cách từ chuẩn Bộ GD
+                            const fullWidth = getTextWidth(lineText || '', `'${fontSelect}', cursive`, fontSize);
+                            if (fullWidth === 0) continue;
+                            
+                            const modelX = textX + xPadding;
+                            
+                            if (rowStyle === 'model-trace') {
                                 const modelAttrs = `fill="${textColor}"`;
-                                const traceAttrs = `fill="none" stroke="${textColor}" stroke-opacity="0.75" stroke-width="${finalTraceWidth}" stroke-dasharray="2,2"`;
-                                const gap = cellSize * 2; // Gap between model and trace copies
+                                const traceAttrs = `fill="none" stroke="${textColor}" stroke-opacity="0.75" stroke-width="${finalTraceWidth}" stroke-dasharray="${traceDash},${traceDash}"`;
+                                // Snap copyStep lên ô ly gần nhất, thêm 2 ô ly khoảng cách
+                                const copyStep = Math.ceil(fullWidth / cellSize) * cellSize + (2 * cellSize);
                                 
-                                // Measure text width using SVG
-                                const measuredWidth = getTextWidth(lineText || '', `'${fontSelect}', cursive`, fontSize);
+                                // Model (solid)
+                                svgHtml += `<text x="${modelX}" y="${baselineY}" xml:space="preserve" font-family="'${fontSelect}', cursive" font-size="${fontSize}" dominant-baseline="alphabetic" ${modelAttrs}>${lineText}</text>`;
                                 
-                                // Render model (solid)
-                                svgHtml += `<text x="${textX}" y="${baselineY}" xml:space="preserve" font-family="'${fontSelect}', cursive" font-size="${fontSize}" dominant-baseline="alphabetic" ${modelAttrs} letter-spacing="${letterSpacing}px">${lineText}</text>`;
-                                
-                                // Render trace copies (dashed) after model + gap
-                                if (measuredWidth > 0) {
-                                    const traceStartX = textX + measuredWidth + gap;
-                                    const availableWidth = pageWidth - marginRight - traceStartX;
-                                    const copyWidth = measuredWidth + gap;
-                                    const maxCopies = Math.max(0, Math.floor(availableWidth / (measuredWidth + gap)));
-                                    
-                                    for (let c = 0; c < maxCopies; c++) {
-                                        const x = traceStartX + c * copyWidth;
-                                        svgHtml += `<text x="${x}" y="${baselineY}" xml:space="preserve" font-family="'${fontSelect}', cursive" font-size="${fontSize}" dominant-baseline="alphabetic" ${traceAttrs} letter-spacing="${letterSpacing}px">${lineText}</text>`;
-                                    }
+                                // Trace copies (dashed)
+                                let copyIndex = 1;
+                                while (true) {
+                                    const x = textX + (copyStep * copyIndex) + xPadding;
+                                    if (x + fullWidth > pageWidth - marginRight) break;
+                                    svgHtml += `<text x="${x}" y="${baselineY}" xml:space="preserve" font-family="'${fontSelect}', cursive" font-size="${fontSize}" dominant-baseline="alphabetic" ${traceAttrs}>${lineText}</text>`;
+                                    copyIndex++;
                                 }
                             } else {
                                 let textAttrs = `fill="${textColor}"`;
                                 if (rowStyle === 'trace-all') {
-                                    textAttrs = `fill="none" stroke="${textColor}" stroke-opacity="0.75" stroke-width="${finalTraceWidth}" stroke-dasharray="2,2"`;
-                                } else if (rowStyle === 'model-trace') {
+                                    textAttrs = `fill="none" stroke="${textColor}" stroke-opacity="0.75" stroke-width="${finalTraceWidth}" stroke-dasharray="${traceDash},${traceDash}"`;
+                                } else if (rowStyle === 'model-empty') {
                                     textAttrs = `fill="${textColor}"`;
                                 }
-                                
-                                svgHtml += `<text x="${textX}" y="${baselineY}" xml:space="preserve" font-family="'${fontSelect}', cursive" font-size="${fontSize}" dominant-baseline="alphabetic" ${textAttrs} letter-spacing="${letterSpacing}px">${lineText}</text>`;
+                                svgHtml += `<text x="${modelX}" y="${baselineY}" xml:space="preserve" font-family="'${fontSelect}', cursive" font-size="${fontSize}" dominant-baseline="alphabetic" ${textAttrs}>${lineText}</text>`;
                             }
                         }
                     }
@@ -1127,6 +1120,12 @@
                     </div>`;
             }
             
+            // If the floating-input was moved into a page element, move it back
+            // to the preview-area before innerHTML rebuild destroys it
+            if (floatingInput.parentElement && pagesContainer.contains(floatingInput)) {
+                document.getElementById('preview-area-container').appendChild(floatingInput);
+            }
+            
             pagesContainer.innerHTML = pagesHtml;
             
             // Recalculate zoom + auto-fit after DOM rebuild
@@ -1140,6 +1139,7 @@
                     focusRow(globalIdx);
                 });
             });
+
         }
 
         // Measure text width using temporary SVG element
@@ -1155,6 +1155,8 @@
             document.body.removeChild(svg);
             return width;
         }
+
+        // Khoảng cách từ do font HP001 tự xử lý — không cần can thiệp JS
 
         // Move the hidden input and focus it on a row
         function focusRow(rowIndex, cursorPos = null) {
@@ -1257,10 +1259,12 @@
             floatingInput.style.fontFamily = `'${fontSelect}', cursive`;
             floatingInput.style.fontSize = `${fontSize}px`;
             floatingInput.style.lineHeight = `${fontSize}px`;
-            floatingInput.style.padding = '0';
+            const xPadInput = cellSize * 0.15;
+            floatingInput.style.padding = `0 0 0 ${xPadInput}px`;
             floatingInput.style.margin = '0';
             floatingInput.style.border = 'none';
             floatingInput.style.boxSizing = 'border-box';
+
         }
 
         // Sync typing input with lines array and SVG text in real-time
@@ -1292,9 +1296,9 @@
             
             const practiceMode = document.getElementById('practice-mode-select').value;
             
-            // Auto wrap text in Sentence mode
+            // Auto wrap text in Sentence mode (dùng fullWidth)
             if (practiceMode === 'sentence') {
-                const textWidth = getTextWidth(text, `'${fontSelect}', cursive`, fontSize);
+                const textWidth = getTextWidth(text || '', `'${fontSelect}', cursive`, fontSize);
                 
                 if (textWidth > maxWidth && text.length > 1) {
                     let wrapIndex = text.lastIndexOf(' ');
@@ -1306,7 +1310,7 @@
                     const remainingText = text.substring(wrapIndex);
                     
                     lines[activeRow] = currentText;
-                    
+            ỗi 
                     const nextRow = activeRow + 1;
                     while (lines.length <= nextRow) {
                         lines.push(" ");
@@ -1425,8 +1429,10 @@
             activeRow = null;
         });
 
-        // Initialize
-        updateFontFamilySelect();
+        // Initialize — tải font trước rồi mới render
+        loadAllFonts().then(() => {
+            updateFontFamilySelect();
+        });
     </script>
 </body>
 </html>
