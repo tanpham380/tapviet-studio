@@ -1100,8 +1100,25 @@
                 }
             }
             
+            // Save state before updateGrid destroys the DOM
             lines[activeRow] = text;
+            const savedRow = activeRow;
+            const cursorPos = floatingInput.selectionStart;
+            
             updateGrid();
+            
+            // Re-attach floatingInput after updateGrid (which uses innerHTML and destroys the DOM)
+            activeRow = savedRow;
+            const pageIndex = Math.floor(activeRow / linesPerPage);
+            const pageElements = document.querySelectorAll('.a4-page');
+            const targetPageEl = pageElements[pageIndex];
+            if (targetPageEl) {
+                targetPageEl.appendChild(floatingInput);
+            }
+            positionInputAtRow(activeRow);
+            floatingInput.style.display = 'block';
+            floatingInput.focus();
+            floatingInput.setSelectionRange(cursorPos, cursorPos);
         });
 
         // Navigation key controls and backspace merging inside floating input
