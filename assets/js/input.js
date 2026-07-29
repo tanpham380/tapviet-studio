@@ -15,13 +15,17 @@ function focusRow(rowIndex, cursorPos = null) {
     const gridType = parseInt(document.getElementById('grid-type-select').value);
     const lineGapCells = parseInt(sliderLineGap.value);
 
-    const blockSize = cellSize * gridType;
-    const gapSize = cellSize * lineGapCells;
+    // ★ Scale factor cho cỡ to: blockSize = cellSize × gridType × 2
+    const blockSize = cellSize * gridType * fontSizeScale;
+    // ★ Chặn gap tối thiểu
+    const minGap = getMinLineGapCells();
+    const effectiveGap = Math.max(lineGapCells, minGap);
+    const gapSize = cellSize * effectiveGap;
     const rowHeight = blockSize + gapSize;
-    const marginTop = cellSize * (gridType || 5);
+    const marginTop = cellSize * (gridType !== 0 ? gridType : 5);
     const isLandscape = document.getElementById('orientation-select').value === 'landscape';
     const pageHeight = isLandscape ? 794 : 1123;
-    const gridHeight = pageHeight - marginTop - (cellSize * (gridType || 5));
+    const gridHeight = pageHeight - marginTop - (cellSize * (gridType !== 0 ? gridType : 5));
     const linesPerPage = Math.floor(gridHeight / rowHeight);
     const pageIndex = Math.floor(activeRow / linesPerPage);
 
@@ -60,13 +64,18 @@ function positionInputAtRow(rowIndex) {
     const fontSelect = document.getElementById('font-family-select').value;
     const lineGapCells = parseInt(sliderLineGap.value);
 
-    const blockSize = cellSize * gridType;
-    const gapSize = cellSize * lineGapCells;
+    // ★ Scale factor cho cỡ to: blockSize = cellSize × gridType × 2
+    const blockSize = cellSize * gridType * fontSizeScale;
+    // ★ Chặn gap tối thiểu
+    const minGap = getMinLineGapCells();
+    const effectiveGap = Math.max(lineGapCells, minGap);
+    const gapSize = cellSize * effectiveGap;
     const rowHeight = blockSize + gapSize;
-    const marginTop = cellSize * (gridType || 5);
+    const effectiveCells = gridType !== 0 ? gridType : 5;
+    const marginTop = cellSize * effectiveCells;
     const isLandscape = document.getElementById('orientation-select').value === 'landscape';
     const pageHeight = isLandscape ? 794 : 1123;
-    const gridHeight = pageHeight - marginTop - (cellSize * (gridType || 5));
+    const gridHeight = pageHeight - marginTop - (cellSize * effectiveCells);
     const linesPerPage = Math.floor(gridHeight / rowHeight);
     const lineIndexWithinPage = rowIndex % linesPerPage;
     const pos = calculatedRowPositions[lineIndexWithinPage];
@@ -74,7 +83,8 @@ function positionInputAtRow(rowIndex) {
 
     // ★ Dùng fontSizeScale cho input overlay
     const fontSize = Math.round(cellSize * fontMultiplier * fontSizeScale);
-    const baselineY = pos.top + (cellSize * gridType);
+    // Baseline = đỉnh dòng + blockSize đã scale
+    const baselineY = pos.top + (cellSize * gridType * fontSizeScale);
     const inputTop = baselineY - fontSize;
 
     const showRedLine = document.getElementById('check-show-red-line').checked;
@@ -117,11 +127,16 @@ floatingInput.addEventListener('input', () => {
     const pageHeight = isLandscape ? 794 : 1123;
     const gridType = parseInt(document.getElementById('grid-type-select').value);
     const lineGapCells = parseInt(sliderLineGap.value);
-    const blockSize = cellSize * gridType;
-    const gapSize = cellSize * lineGapCells;
+    // ★ Scale factor cho cỡ to: blockSize = cellSize × gridType × 2
+    const blockSize = cellSize * gridType * fontSizeScale;
+    // ★ Chặn gap tối thiểu
+    const minGap = getMinLineGapCells();
+    const effectiveGap = Math.max(lineGapCells, minGap);
+    const gapSize = cellSize * effectiveGap;
     const rowHeight = blockSize + gapSize;
-    const marginTop = cellSize * (gridType || 5);
-    const gridHeight = pageHeight - marginTop - (cellSize * (gridType || 5));
+    const effectiveCells = gridType !== 0 ? gridType : 5;
+    const marginTop = cellSize * effectiveCells;
+    const gridHeight = pageHeight - marginTop - (cellSize * effectiveCells);
     const linesPerPage = Math.floor(gridHeight / rowHeight);
     const showRedLine = document.getElementById('check-show-red-line').checked;
     const marginLeft = showRedLine ? (cellSize * 5) : 0;
@@ -155,20 +170,13 @@ floatingInput.addEventListener('input', () => {
     updateGrid();
     _isRebuilding = false;
 
+    // Chỉ gắn lại input vào page — KHÔNG scroll (người dùng đã ở đúng page rồi)
     activeRow = savedRow;
     const pageIndex = Math.floor(activeRow / linesPerPage);
     const pageElements = document.querySelectorAll('.a4-page');
     const targetPageEl = pageElements[pageIndex];
     if (targetPageEl) {
         targetPageEl.appendChild(floatingInput);
-        const previewContainer = document.getElementById('preview-area-container');
-        if (previewContainer) {
-            const pageRect = targetPageEl.getBoundingClientRect();
-            const containerRect = previewContainer.getBoundingClientRect();
-            if (pageRect.top < containerRect.top || pageRect.bottom > containerRect.bottom) {
-                targetPageEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }
-        }
     }
     positionInputAtRow(activeRow);
     floatingInput.style.display = 'block';

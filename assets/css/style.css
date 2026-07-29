@@ -1,6 +1,7 @@
 /* ===== TapViet Studio — Style Sheet ===== */
 
 /* === FONTS === */
+/* Font 5 hàng — dùng cho grid 5 ô ly (cỡ to HK1 lớp 1) */
 @font-face { font-family: 'HP001 5 hàng thường'; src: url('../fonts/HP001-5-hang-thuong.ttf') format('truetype'); font-display: swap; }
 @font-face { font-family: 'HP001 5 hàng đậm'; src: url('../fonts/HP001-5-hang-dam.ttf') format('truetype'); font-display: swap; }
 @font-face { font-family: 'HP001 5 hàng thanh đậm'; src: url('../fonts/HP001-5-hang-thanh-dam.ttf') format('truetype'); font-display: swap; }

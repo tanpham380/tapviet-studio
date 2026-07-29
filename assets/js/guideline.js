@@ -13,7 +13,7 @@ function getGuidelineContent(sizeMode) {
     if (sizeMode === 'large') {
         return {
             badge: 'Cỡ chữ to (2 ô ly) — HK1 lớp 1',
-            html: '• Dùng <strong>vở 5 ô ly</strong> — nhân đôi tỷ lệ cỡ nhỏ<br>' +
+            html: '• <strong>Nhân đôi tỷ lệ cỡ nhỏ</strong> — font-size ×2 trên cùng lưới 4 ô ly<br>' +
                   '• <strong>Cao 2 ô ly</strong>: a, ă, â, c, e, ê, i, m, n, o, ô, ơ, u, ư, v, x (chữ cơ bản)<br>' +
                   '• <strong>Cao 2.25 ô ly</strong>: r, s<br>' +
                   '• <strong>Cao 3 ô ly</strong>: t<br>' +

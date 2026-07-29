@@ -48,17 +48,30 @@ function updateGrid() {
     if (style === 'dashed') dashAttr = '3,3';
     else if (style === 'solid') dashAttr = '';
 
+    // ★ Scale factor: 1.0 cho cỡ nhỏ, 2.0 cho cỡ to — nhân vào blockSize và grid line spacing
+    const scaleFactor = fontSizeScale;
+
     // Geometry
-    const blockSize = cellSize * gridType;
-    const gapSize = cellSize * lineGapCells;
-    const rowHeight = blockSize + gapSize;
+    const blockSize = cellSize * gridType * scaleFactor;
+    // ★ Chặn gap tối thiểu để nét khuyết không chồng lên nhau
+    const minGap = getMinLineGapCells();
+    const effectiveGap = Math.max(lineGapCells, minGap);
+    const gapSize = cellSize * effectiveGap;
+    let rowHeight = blockSize + gapSize;
+    // Khi không có ô ly (gridType=0) và không có gap: dùng mặc định theo font
+    if (rowHeight === 0) {
+        const fallbackFontSize = Math.round(cellSize * fontMultiplier * fontSizeScale);
+        rowHeight = fallbackFontSize * 1.6;
+    }
 
     const isLandscape = document.getElementById('orientation-select').value === 'landscape';
     const pageWidth = isLandscape ? 1123 : 794;
     const pageHeight = isLandscape ? 794 : 1123;
 
-    const marginTop = cellSize * (gridType || 5);
-    const marginBottom = cellSize * (gridType || 5);
+    // gridType = 0 (không ô ly): fallback margin 5 ô ly
+    const effectiveCells = gridType !== 0 ? gridType : 5;
+    const marginTop = cellSize * effectiveCells;
+    const marginBottom = cellSize * effectiveCells;
 
     const showRedLine = document.getElementById('check-show-red-line').checked;
     const marginLeft = showRedLine ? (cellSize * 5) : 0;
@@ -97,7 +110,7 @@ function updateGrid() {
     calculatedRowPositions = [];
     for (let r = 0; r < linesPerPage; r++) {
         const rowTop = marginTop + r * rowHeight;
-        calculatedRowPositions.push({ top: rowTop, height: blockSize, rowHeight: rowHeight });
+        calculatedRowPositions.push({ top: rowTop, height: rowHeight, rowHeight: rowHeight });
     }
 
     // Generate pages HTML
@@ -116,13 +129,14 @@ function updateGrid() {
 
             if (gridType > 0) {
                 for (let i = 0; i <= gridType; i++) {
-                    const y = rowTop + i * cellSize;
+                    const y = rowTop + i * cellSize * scaleFactor;
                     const isMajor = (i === 0 || i === gridType);
                     svgHtml += `<line x1="0" y1="${y}" x2="${pageWidth}" y2="${y}" stroke="${isMajor ? majorColor : minorColor}" stroke-opacity="${isMajor ? majorOpacity : minorOpacity}" stroke-width="${isMajor ? "0.22mm" : "0.12mm"}" ${isMajor ? '' : `stroke-dasharray="${dashAttr}"`} />`;
                 }
-                const totalCols = Math.ceil(pageWidth / cellSize);
+                const totalCols = Math.ceil(pageWidth / (cellSize * scaleFactor));
                 for (let j = 0; j <= totalCols; j++) {
-                    const x = j * cellSize;
+                    // Cột dọc scale theo scaleFactor để ô ly vuông
+                    const x = j * cellSize * scaleFactor;
                     const isMajor = (j % gridType === 0);
                     svgHtml += `<line x1="${x}" y1="${rowTop}" x2="${x}" y2="${rowBottom}" stroke="${isMajor ? majorColor : minorColor}" stroke-opacity="${isMajor ? majorOpacity : minorOpacity}" stroke-width="${isMajor ? "0.22mm" : "0.12mm"}" ${isMajor ? '' : `stroke-dasharray="${dashAttr}"`} />`;
                 }
@@ -215,32 +229,25 @@ function updateGrid() {
 
 /**
  * Xử lý khi người dùng thay đổi loại ô ly (4 ô ly / 5 ô ly / 0)
- * Tự động chuyển font và chế độ cỡ chữ tương ứng
- */
-/**
- * Xử lý khi người dùng thay đổi loại ô ly (4 ô ly / 5 ô ly / 0)
- * Tự động chuyển font và chế độ cỡ chữ tương ứng
+ * 5 ô ly tạm ẩn — giữ logic để sau này bỏ ẩn là dùng được ngay
  */
 function updateGridType() {
     const gridType = document.getElementById('grid-type-select').value;
     const fontSelect = document.getElementById('font-family-select');
     const currentFont = fontSelect.value;
-    const modeSelect = document.getElementById('font-size-mode-select');
 
     const is4LineFont = currentFont.includes('4 hàng') || currentFont.includes('4 hang') ||
                         currentFont.includes('HP001 TD');
 
+    // Khi đổi loại lưới, chỉ map font giữa 4-hàng ↔ 5-hàng
+    // KHÔNG thay đổi fontSizeScale hay font-size-mode (người dùng tự chọn cỡ chữ)
     if (gridType === "5") {
         if (is4LineFont) fontSelect.value = mapFontBetweenSizes(currentFont, 'large');
-        modeSelect.value = 'large';
-        fontSizeScale = 2.0;
-        applyGuideline('large');
     } else if (gridType === "4") {
         if (!is4LineFont) fontSelect.value = mapFontBetweenSizes(currentFont, 'small');
-        modeSelect.value = 'small';
-        fontSizeScale = 1.0;
-        applyGuideline('small');
     }
+
+    applyMinLineGap();
     autoCalibrate();
 }
 

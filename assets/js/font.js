@@ -33,7 +33,6 @@ function mapFontBetweenSizes(fontName, targetSize) {
         }
         return fontName;
     }
-    // targetSize === 'large'
     if (fontName.includes('4 hàng') || fontName.includes('4 hang') || fontName.includes('HP001 TD')) {
         const variant = fontName.replace('4 hàng', '5 hàng').replace('4 hang', '5 hang');
         const select = document.getElementById('font-family-select');
@@ -46,39 +45,50 @@ function mapFontBetweenSizes(fontName, targetSize) {
 
 /**
  * Xử lý khi người dùng chuyển đổi giữa cỡ nhỏ (1 ô ly) và cỡ to (2 ô ly)
- * Cập nhật: fontSizeScale, grid, font, guideline
+ *
+ * Cơ chế scale:
+ * - Chỉ thay đổi fontSizeScale (1.0 → 2.0)
+ * - Grid type và font family KHÔNG tự động đổi — giữ nguyên lựa chọn của người dùng
+ * - Thuật toán layout dùng scaleFactor = fontSizeScale để nhân blockSize và grid line spacing
+ *
+ * Thay đổi:
+ * - fontSizeScale (nhân đôi font-size + blockSize)
+ * - Slider line-gap: min + default value để tránh chồng nét khuyết
  */
 function updateFontSizeMode() {
     const mode = document.getElementById('font-size-mode-select').value;
-    const gridSelect = document.getElementById('grid-type-select');
-    const fontSelect = document.getElementById('font-family-select');
-
     fontSizeScale = (mode === 'large') ? 2.0 : 1.0;
 
-    if (mode === 'large') {
-        gridSelect.value = '5';
-        fontSelect.value = mapFontBetweenSizes(fontSelect.value, 'large');
-    } else {
-        gridSelect.value = '4';
-        fontSelect.value = mapFontBetweenSizes(fontSelect.value, 'small');
-    }
-
+    applyMinLineGap();
     applyGuideline(mode);
     autoCalibrate();
 }
 
 /**
  * Xử lý khi người dùng chọn font trực tiếp từ dropdown
- * Đồng bộ chế độ cỡ chữ (small/large) với font đang chọn
  */
 function updateFontFamilySelect() {
-    const fontVal = document.getElementById('font-family-select').value;
-    const modeSelect = document.getElementById('font-size-mode-select');
-    const is5Line = fontVal.includes('5 hàng');
-    const mode = is5Line ? 'large' : 'small';
+    applyMinLineGap();
+    updateGrid();
+    if (activeRow !== null) positionInputAtRow(activeRow);
+}
 
-    modeSelect.value = mode;
-    fontSizeScale = is5Line ? 2.0 : 1.0;
-    applyGuideline(mode);
-    autoCalibrate();
+/**
+ * Cập nhật slider khoảng cách dòng theo cỡ chữ hiện tại
+ * Gọi khi khởi tạo hoặc khi chuyển đổi cỡ chữ
+ */
+function applyMinLineGap() {
+    const modeSelect = document.getElementById('font-size-mode-select');
+    const isLarge = modeSelect.value === 'large';
+    const slider = document.getElementById('slider-line-gap');
+
+    slider.min = isLarge ? '4' : '1';
+    const currentVal = parseInt(slider.value);
+    const minDefault = isLarge ? 4 : 2;
+    if (currentVal < minDefault) {
+        slider.value = String(minDefault);
+    }
+
+    // Đồng bộ label hiển thị (vì set value programmatically không fire input event)
+    valLineGap.textContent = `${slider.value} ô ly`;
 }

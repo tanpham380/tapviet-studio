@@ -26,7 +26,7 @@
             <label>Loại lưới kẻ</label>
             <select id="grid-type-select" onchange="updateGridType()">
                 <option value="4" selected>4 Ô ly (5 đường kẻ ngang)</option>
-                <option value="5">5 Ô ly (6 đường kẻ ngang)</option>
+                <option value="5" disabled style="display:none;">5 Ô ly (6 đường kẻ ngang)</option>
                 <option value="0">Không hiện ô ly (Chỉ hiện chữ)</option>
             </select>
         </div>
@@ -38,7 +38,7 @@
 
         <div class="form-group">
             <label>Khoảng cách giữa các dòng <span class="value" id="val-line-gap">0 ô ly</span></label>
-            <input type="range" id="slider-line-gap" min="0" max="10" value="0" oninput="updateSliders()">
+            <input type="range" id="slider-line-gap" min="1" max="10" value="2" oninput="updateSliders()">
         </div>
 
         <div class="form-group">
@@ -102,10 +102,12 @@
                 <option value="HP001 4 hàng thanh đậm chưa">HP001 4 hàng (Thanh đậm chưa)</option>
                 <option value="HP001 4 hàng đậm nét chưa">HP001 4 hàng (Đậm nét chưa)</option>
                 <option value="HP001 TD 4 hàng">HP001 TD 4 hàng</option>
+                <!-- Ẩn tạm — giữ code cho tương lai
                 <option value="HP001 5 hàng thường">HP001 5 hàng (Thường)</option>
                 <option value="HP001 5 hàng đậm">HP001 5 hàng (Đậm)</option>
                 <option value="HP001 5 hàng thanh đậm">HP001 5 hàng (Thanh đậm)</option>
                 <option value="HP001 5 hàng đậm nét">HP001 5 hàng (Đậm nét)</option>
+                -->
             </select>
         </div>
 
