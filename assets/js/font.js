@@ -49,11 +49,7 @@ function mapFontBetweenSizes(fontName, targetSize) {
  * Cơ chế scale:
  * - Chỉ thay đổi fontSizeScale (1.0 → 2.0)
  * - Grid type và font family KHÔNG tự động đổi — giữ nguyên lựa chọn của người dùng
- * - Thuật toán layout dùng scaleFactor = fontSizeScale để nhân blockSize và grid line spacing
- *
- * Thay đổi:
- * - fontSizeScale (nhân đôi font-size + blockSize)
- * - Slider line-gap: min + default value để tránh chồng nét khuyết
+ * - Thuật toán layout dùng scaleFactor = fontSizeScale để nhân blockSize
  */
 function updateFontSizeMode() {
     const mode = document.getElementById('font-size-mode-select').value;
@@ -74,21 +70,8 @@ function updateFontFamilySelect() {
 }
 
 /**
- * Cập nhật slider khoảng cách dòng theo cỡ chữ hiện tại
- * Gọi khi khởi tạo hoặc khi chuyển đổi cỡ chữ
+ * Khoảng cách hàng đã bỏ — hàm này giữ để tương thích
  */
 function applyMinLineGap() {
-    const modeSelect = document.getElementById('font-size-mode-select');
-    const isLarge = modeSelect.value === 'large';
-    const slider = document.getElementById('slider-line-gap');
-
-    slider.min = isLarge ? '4' : '1';
-    const currentVal = parseInt(slider.value);
-    const minDefault = isLarge ? 4 : 2;
-    if (currentVal < minDefault) {
-        slider.value = String(minDefault);
-    }
-
-    // Đồng bộ label hiển thị (vì set value programmatically không fire input event)
-    valLineGap.textContent = `${slider.value} ô ly`;
+    // Không còn xử lý khoảng cách dòng
 }

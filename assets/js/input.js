@@ -13,15 +13,10 @@ function focusRow(rowIndex, cursorPos = null) {
     activeRow = rowIndex;
     const cellSize = parseInt(sliderCellSize.value);
     const gridType = parseInt(document.getElementById('grid-type-select').value);
-    const lineGapCells = parseInt(sliderLineGap.value);
 
-    // ★ Scale factor cho cỡ to: blockSize = cellSize × gridType × 2
-    const blockSize = cellSize * gridType * fontSizeScale;
-    // ★ Chặn gap tối thiểu
-    const minGap = getMinLineGapCells();
-    const effectiveGap = Math.max(lineGapCells, minGap);
-    const gapSize = cellSize * effectiveGap;
-    const rowHeight = blockSize + gapSize;
+    // ★ Grid cố định như vở thật — không tự dãn hàng
+    const blockSize = cellSize * gridType;
+    const rowHeight = blockSize;
     const marginTop = cellSize * (gridType !== 0 ? gridType : 5);
     const isLandscape = document.getElementById('orientation-select').value === 'landscape';
     const pageHeight = isLandscape ? 794 : 1123;
@@ -62,15 +57,10 @@ function positionInputAtRow(rowIndex) {
     const cellSize = parseInt(sliderCellSize.value);
     const gridType = parseInt(document.getElementById('grid-type-select').value);
     const fontSelect = document.getElementById('font-family-select').value;
-    const lineGapCells = parseInt(sliderLineGap.value);
 
-    // ★ Scale factor cho cỡ to: blockSize = cellSize × gridType × 2
-    const blockSize = cellSize * gridType * fontSizeScale;
-    // ★ Chặn gap tối thiểu
-    const minGap = getMinLineGapCells();
-    const effectiveGap = Math.max(lineGapCells, minGap);
-    const gapSize = cellSize * effectiveGap;
-    const rowHeight = blockSize + gapSize;
+    // ★ Grid cố định như vở thật — không tự dãn hàng
+    const blockSize = cellSize * gridType;
+    const rowHeight = blockSize;
     const effectiveCells = gridType !== 0 ? gridType : 5;
     const marginTop = cellSize * effectiveCells;
     const isLandscape = document.getElementById('orientation-select').value === 'landscape';
@@ -81,10 +71,10 @@ function positionInputAtRow(rowIndex) {
     const pos = calculatedRowPositions[lineIndexWithinPage];
     if (!pos) return;
 
-    // ★ Dùng fontSizeScale cho input overlay
+    // ★ Dùng fontSizeScale cho font — grid không scale
     const fontSize = Math.round(cellSize * fontMultiplier * fontSizeScale);
-    // Baseline = đỉnh dòng + blockSize đã scale
-    const baselineY = pos.top + (cellSize * gridType * fontSizeScale);
+    // Baseline = đỉnh dòng + blockSize (grid không scale)
+    const baselineY = pos.top + blockSize;
     const inputTop = baselineY - fontSize;
 
     const showRedLine = document.getElementById('check-show-red-line').checked;
@@ -126,14 +116,9 @@ floatingInput.addEventListener('input', () => {
     const pageWidth = isLandscape ? 1123 : 794;
     const pageHeight = isLandscape ? 794 : 1123;
     const gridType = parseInt(document.getElementById('grid-type-select').value);
-    const lineGapCells = parseInt(sliderLineGap.value);
-    // ★ Scale factor cho cỡ to: blockSize = cellSize × gridType × 2
-    const blockSize = cellSize * gridType * fontSizeScale;
-    // ★ Chặn gap tối thiểu
-    const minGap = getMinLineGapCells();
-    const effectiveGap = Math.max(lineGapCells, minGap);
-    const gapSize = cellSize * effectiveGap;
-    const rowHeight = blockSize + gapSize;
+    // ★ Grid cố định như vở thật — không tự dãn hàng
+    const blockSize = cellSize * gridType;
+    const rowHeight = blockSize;
     const effectiveCells = gridType !== 0 ? gridType : 5;
     const marginTop = cellSize * effectiveCells;
     const gridHeight = pageHeight - marginTop - (cellSize * effectiveCells);

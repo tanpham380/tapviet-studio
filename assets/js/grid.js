@@ -13,7 +13,6 @@
 function updateGrid() {
     const cellSize = parseInt(sliderCellSize.value);
     const gridType = parseInt(document.getElementById('grid-type-select').value);
-    const lineGapCells = parseInt(sliderLineGap.value);
     const colorName = document.getElementById('grid-color-select').value;
     const style = document.getElementById('grid-style-select').value;
     const fontSelect = document.getElementById('font-family-select').value;
@@ -29,7 +28,6 @@ function updateGrid() {
     const textColor = '#1e293b';
 
     valCellSize.textContent = `${cellSize}px`;
-    valLineGap.textContent = `${lineGapCells} ô ly`;
 
     // Colors
     let majorColor = '#0066cc', minorColor = '#0066cc';
@@ -48,17 +46,11 @@ function updateGrid() {
     if (style === 'dashed') dashAttr = '3,3';
     else if (style === 'solid') dashAttr = '';
 
-    // ★ Scale factor: 1.0 cho cỡ nhỏ, 2.0 cho cỡ to — nhân vào blockSize và grid line spacing
-    const scaleFactor = fontSizeScale;
-
-    // Geometry
-    const blockSize = cellSize * gridType * scaleFactor;
-    // ★ Chặn gap tối thiểu để nét khuyết không chồng lên nhau
-    const minGap = getMinLineGapCells();
-    const effectiveGap = Math.max(lineGapCells, minGap);
-    const gapSize = cellSize * effectiveGap;
-    let rowHeight = blockSize + gapSize;
-    // Khi không có ô ly (gridType=0) và không có gap: dùng mặc định theo font
+    // ★ Grid cố định như vở thật — không tự dãn hàng
+    //   font size ×2 → chữ "a" cao đúng 2 ô ly, grid giữ nguyên
+    const blockSize = cellSize * gridType;
+    let rowHeight = blockSize;
+    // Khi không có ô ly (gridType=0): dùng mặc định theo font
     if (rowHeight === 0) {
         const fallbackFontSize = Math.round(cellSize * fontMultiplier * fontSizeScale);
         rowHeight = fallbackFontSize * 1.6;
@@ -129,14 +121,13 @@ function updateGrid() {
 
             if (gridType > 0) {
                 for (let i = 0; i <= gridType; i++) {
-                    const y = rowTop + i * cellSize * scaleFactor;
+                    const y = rowTop + i * cellSize;
                     const isMajor = (i === 0 || i === gridType);
                     svgHtml += `<line x1="0" y1="${y}" x2="${pageWidth}" y2="${y}" stroke="${isMajor ? majorColor : minorColor}" stroke-opacity="${isMajor ? majorOpacity : minorOpacity}" stroke-width="${isMajor ? "0.22mm" : "0.12mm"}" ${isMajor ? '' : `stroke-dasharray="${dashAttr}"`} />`;
                 }
-                const totalCols = Math.ceil(pageWidth / (cellSize * scaleFactor));
+                const totalCols = Math.ceil(pageWidth / cellSize);
                 for (let j = 0; j <= totalCols; j++) {
-                    // Cột dọc scale theo scaleFactor để ô ly vuông
-                    const x = j * cellSize * scaleFactor;
+                    const x = j * cellSize;
                     const isMajor = (j % gridType === 0);
                     svgHtml += `<line x1="${x}" y1="${rowTop}" x2="${x}" y2="${rowBottom}" stroke="${isMajor ? majorColor : minorColor}" stroke-opacity="${isMajor ? majorOpacity : minorOpacity}" stroke-width="${isMajor ? "0.22mm" : "0.12mm"}" ${isMajor ? '' : `stroke-dasharray="${dashAttr}"`} />`;
                 }
@@ -284,12 +275,10 @@ function updateSlidersAndCalibrate() {
 }
 
 /**
- * Cập nhật slider cellSize + slider lineGap + render lại
- * Khác với updateSlidersAndCalibrate — cập nhật cả label dòng cách
+ * Cập nhật slider cellSize + render lại
  */
 function updateSliders() {
     valCellSize.textContent = `${sliderCellSize.value}px`;
-    valLineGap.textContent = `${sliderLineGap.value} ô ly`;
     updateGrid();
     if (activeRow !== null) positionInputAtRow(activeRow);
 }
