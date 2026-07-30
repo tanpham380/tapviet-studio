@@ -5,5 +5,5 @@
  */
 
 loadAllFonts().then(() => {
-    updateFontFamilySelect();
+    updateFontSizeMode();
 });

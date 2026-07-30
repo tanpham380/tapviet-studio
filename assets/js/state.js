@@ -11,8 +11,8 @@ const sliderCellSize = document.getElementById('slider-cell-size');
 const valCellSize = document.getElementById('val-cell-size');
 
 // ===== GLOBAL STATE =====
-/** Hệ số nhân giữa kích thước ô ly và cỡ chữ (font-size) — giữ nguyên 2.9 để font không quá to, tránh chèn ép khoảng cách dòng */
-const fontMultiplier = 2.9;
+/** Hệ số nhân giữa kích thước ô ly và cỡ chữ (font-size) — 2.5 để chữ vừa đúng ô ly theo chuẩn Bộ GD */
+const fontMultiplier = 2.5;
 
 /** Tỷ lệ phóng to chữ: 1.0 = cỡ nhỏ (1 ô ly), 2.0 = cỡ to (2 ô ly) */
 let fontSizeScale = 2.0;
