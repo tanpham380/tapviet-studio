@@ -139,20 +139,15 @@
             <label>Chế độ dòng kẻ & chữ mẫu</label>
             <select id="row-style-select" onchange="updateGrid()">
                 <option value="model-trace">Chữ mẫu + Tập đồ (Nét đứt)</option>
+                <option value="model-trace-solid">Chữ mẫu + Tập đồ (Nét liền mờ)</option>
                 <option value="model-empty">Chữ mẫu + Lưới trống (Chuẩn BGD)</option>
                 <option value="trace-all">Tập đồ toàn bộ dòng (Nét đứt)</option>
+                <option value="trace-all-solid">Tập đồ toàn bộ dòng (Nét liền mờ)</option>
                 <option value="solid-all">Chữ viết thường nét liền</option>
             </select>
         </div>
 
         <!-- Khoảng cách từ do font chữ HP001 tự xử lý theo chuẩn BGD -->
-
-        <div class="form-group">
-            <label>Kiểu nét tập đồ</label>
-            <select id="select-trace-style" onchange="updateGrid()">
-                <option value="solid" selected>Nét liền mờ (Hiện tại)</option>
-                <option value="dashed">Nét đứt (Truyền thống)</option>
-            </select>
         </div>
 
         <div class="form-group">

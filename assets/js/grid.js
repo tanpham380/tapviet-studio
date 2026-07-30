@@ -23,12 +23,6 @@ function updateGrid() {
 
     // Màu chữ tập đồ dùng cho chữ mẫu + tập đồ và tập đồ toàn bộ
     const traceColor = '#cbd5e1';  // Xám nhạt (slate-300)
-    // Kiểu nét tập đồ: solid (liền mờ) / dashed (đứt nét truyền thống)
-    const traceStyle = document.getElementById('select-trace-style').value;
-    // Độ dày nét đứt — dùng giá trị từ select-trace-pen nhưng scale theo font-size
-    const tracePenVal = parseFloat(document.getElementById('select-trace-pen').value);
-    // Convert mm → SVG unit (1mm ≈ 2.83 SVG px trong viewBox)
-    const traceStrokeWidth = tracePenVal * 2.83 * (cellSize / 10);
 
     const hOffset = 0;
     const textColor = '#1e293b';
@@ -144,18 +138,30 @@ function updateGrid() {
             const baselineY = rowBottom;
             const textX = marginLeft + hOffset;
 
-            // Helper: tạo text attributes cho nét tập đồ (liền / đứt)
-            function getTraceTextAttrs(modelColor, isTrace) {
+            // Helper: tạo text attributes — nét đứt hoặc nét liền mờ
+            function getTraceTextAttrs(modelColor, isTrace, traceIsDashed) {
                 if (!isTrace) return `fill="${modelColor}"`;
-                if (traceStyle === 'dashed') {
-                    return `fill="none" stroke="${traceColor}" stroke-dasharray="3,4" stroke-linecap="round" stroke-width="${traceStrokeWidth}"`;
+                if (traceIsDashed) {
+                    return `fill="none" stroke="${traceColor}" stroke-dasharray="3,4" stroke-linecap="round"`;
                 }
                 return `fill="${traceColor}"`;
             }
 
+            // Helper: phân tích rowStyle → { isTrace, traceIsDashed }
+            const rowStyle = document.getElementById('row-style-select').value;
+            function parseRowStyle(rs) {
+                if (rs === 'model-trace') return { isTrace: false, traceIsDashed: false, copiesAreTrace: true, copiesAreDashed: true };
+                if (rs === 'model-trace-solid') return { isTrace: false, traceIsDashed: false, copiesAreTrace: true, copiesAreDashed: false };
+                if (rs === 'model-empty') return { isTrace: false, traceIsDashed: false, copiesAreTrace: false, copiesAreDashed: false };
+                if (rs === 'trace-all') return { isTrace: true, traceIsDashed: true, copiesAreTrace: true, copiesAreDashed: true };
+                if (rs === 'trace-all-solid') return { isTrace: true, traceIsDashed: false, copiesAreTrace: true, copiesAreDashed: false };
+                // solid-all
+                return { isTrace: false, traceIsDashed: false, copiesAreTrace: false, copiesAreDashed: false };
+            }
+            const rowInfo = parseRowStyle(rowStyle);
+
             if (lineText !== undefined && lineText !== '') {
                 const practiceMode = document.getElementById('practice-mode-select').value;
-                const rowStyle = document.getElementById('row-style-select').value;
 
                 if (practiceMode === 'letter') {
                     const firstNonSpaceIdx = lineText.search(/\S/);
@@ -170,11 +176,10 @@ function updateGrid() {
                             const x = col * cellSize + hOffset + xPadding;
                             if (x + charWidth > pageWidth - marginRight) break;
                             const isFirst = (count === 0);
-                            let isTrace = false;
                             if (rowStyle === 'model-empty') { if (!isFirst) continue; }
-                            else if (rowStyle === 'model-trace') { if (!isFirst) isTrace = true; }
-                            else if (rowStyle === 'trace-all') { isTrace = true; }
-                            const textAttrs = getTraceTextAttrs(textColor, isTrace);
+                            const isTrace = rowInfo.isTrace || (!isFirst && rowInfo.copiesAreTrace);
+                            const isDashed = rowInfo.isTrace ? rowInfo.traceIsDashed : (!isFirst && rowInfo.copiesAreDashed);
+                            const textAttrs = getTraceTextAttrs(textColor, isTrace, isDashed);
                             svgHtml += `<text x="${x}" y="${baselineY}" xml:space="preserve" font-family="'${fontSelect}', cursive" font-size="${fontSize}" dominant-baseline="alphabetic" ${textAttrs}>${char}</text>`;
                             count++;
                             col += interval;
@@ -184,11 +189,13 @@ function updateGrid() {
                     const fullWidth = getTextWidth(lineText || '', `'${fontSelect}', cursive`, fontSize);
                     if (fullWidth === 0) continue;
                     const modelX = textX + xPadding;
-                    if (rowStyle === 'model-trace') {
-                        const modelAttrs = getTraceTextAttrs(textColor, false);
-                        const traceAttrs = getTraceTextAttrs(textColor, true);
+                    if (rowInfo.copiesAreTrace) {
+                        const firstAttrs = rowInfo.isTrace
+                            ? getTraceTextAttrs(textColor, true, rowInfo.traceIsDashed)
+                            : getTraceTextAttrs(textColor, false, false);
+                        const traceAttrs = getTraceTextAttrs(textColor, true, rowInfo.copiesAreDashed);
                         const copyStep = Math.ceil(fullWidth / cellSize) * cellSize + (2 * cellSize);
-                        svgHtml += `<text x="${modelX}" y="${baselineY}" xml:space="preserve" font-family="'${fontSelect}', cursive" font-size="${fontSize}" dominant-baseline="alphabetic" ${modelAttrs}>${lineText}</text>`;
+                        svgHtml += `<text x="${modelX}" y="${baselineY}" xml:space="preserve" font-family="'${fontSelect}', cursive" font-size="${fontSize}" dominant-baseline="alphabetic" ${firstAttrs}>${lineText}</text>`;
                         let copyIndex = 1;
                         while (true) {
                             const x = textX + (copyStep * copyIndex) + xPadding;
@@ -197,8 +204,7 @@ function updateGrid() {
                             copyIndex++;
                         }
                     } else {
-                        const isTrace = (rowStyle === 'trace-all');
-                        const textAttrs = getTraceTextAttrs(textColor, isTrace);
+                        const textAttrs = getTraceTextAttrs(textColor, rowInfo.isTrace, rowInfo.traceIsDashed);
                         svgHtml += `<text x="${modelX}" y="${baselineY}" xml:space="preserve" font-family="'${fontSelect}', cursive" font-size="${fontSize}" dominant-baseline="alphabetic" ${textAttrs}>${lineText}</text>`;
                     }
                 }
