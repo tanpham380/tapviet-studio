@@ -21,8 +21,14 @@ function updateGrid() {
     const fontSize = Math.round(cellSize * fontMultiplier * fontSizeScale);
     const xPadding = cellSize * 0.15;
 
-    // Màu chữ tập đồ (nét liền mờ) dùng cho chữ mẫu + tập đồ và tập đồ toàn bộ
-    const traceColor = '#cbd5e1';  // Xám nhạt (slate-300) — thay thế stroke-dasharray vốn gây vỡ nét trên font outline
+    // Màu chữ tập đồ dùng cho chữ mẫu + tập đồ và tập đồ toàn bộ
+    const traceColor = '#cbd5e1';  // Xám nhạt (slate-300)
+    // Kiểu nét tập đồ: solid (liền mờ) / dashed (đứt nét truyền thống)
+    const traceStyle = document.getElementById('select-trace-style').value;
+    // Độ dày nét đứt — dùng giá trị từ select-trace-pen nhưng scale theo font-size
+    const tracePenVal = parseFloat(document.getElementById('select-trace-pen').value);
+    // Convert mm → SVG unit (1mm ≈ 2.83 SVG px trong viewBox)
+    const traceStrokeWidth = tracePenVal * 2.83 * (cellSize / 10);
 
     const hOffset = 0;
     const textColor = '#1e293b';
@@ -138,6 +144,15 @@ function updateGrid() {
             const baselineY = rowBottom;
             const textX = marginLeft + hOffset;
 
+            // Helper: tạo text attributes cho nét tập đồ (liền / đứt)
+            function getTraceTextAttrs(modelColor, isTrace) {
+                if (!isTrace) return `fill="${modelColor}"`;
+                if (traceStyle === 'dashed') {
+                    return `fill="none" stroke="${traceColor}" stroke-dasharray="3,4" stroke-linecap="round" stroke-width="${traceStrokeWidth}"`;
+                }
+                return `fill="${traceColor}"`;
+            }
+
             if (lineText !== undefined && lineText !== '') {
                 const practiceMode = document.getElementById('practice-mode-select').value;
                 const rowStyle = document.getElementById('row-style-select').value;
@@ -155,15 +170,11 @@ function updateGrid() {
                             const x = col * cellSize + hOffset + xPadding;
                             if (x + charWidth > pageWidth - marginRight) break;
                             const isFirst = (count === 0);
-                            let textAttrs = `fill="${textColor}"`;
+                            let isTrace = false;
                             if (rowStyle === 'model-empty') { if (!isFirst) continue; }
-                            else if (rowStyle === 'model-trace') {
-                                // Bản sao tập đồ: dùng nét liền mờ (không stroke-dasharray — font outline bị vỡ)
-                                if (!isFirst) textAttrs = `fill="${traceColor}"`;
-                            } else if (rowStyle === 'trace-all') {
-                                // Toàn bộ dòng tập đồ: nét liền mờ
-                                textAttrs = `fill="${traceColor}"`;
-                            }
+                            else if (rowStyle === 'model-trace') { if (!isFirst) isTrace = true; }
+                            else if (rowStyle === 'trace-all') { isTrace = true; }
+                            const textAttrs = getTraceTextAttrs(textColor, isTrace);
                             svgHtml += `<text x="${x}" y="${baselineY}" xml:space="preserve" font-family="'${fontSelect}', cursive" font-size="${fontSize}" dominant-baseline="alphabetic" ${textAttrs}>${char}</text>`;
                             count++;
                             col += interval;
@@ -174,8 +185,8 @@ function updateGrid() {
                     if (fullWidth === 0) continue;
                     const modelX = textX + xPadding;
                     if (rowStyle === 'model-trace') {
-                        const modelAttrs = `fill="${textColor}"`;
-                        const traceAttrs = `fill="${traceColor}"`;  // Nét liền mờ cho bản sao tập đồ
+                        const modelAttrs = getTraceTextAttrs(textColor, false);
+                        const traceAttrs = getTraceTextAttrs(textColor, true);
                         const copyStep = Math.ceil(fullWidth / cellSize) * cellSize + (2 * cellSize);
                         svgHtml += `<text x="${modelX}" y="${baselineY}" xml:space="preserve" font-family="'${fontSelect}', cursive" font-size="${fontSize}" dominant-baseline="alphabetic" ${modelAttrs}>${lineText}</text>`;
                         let copyIndex = 1;
@@ -186,8 +197,8 @@ function updateGrid() {
                             copyIndex++;
                         }
                     } else {
-                        let textAttrs = `fill="${textColor}"`;
-                        if (rowStyle === 'trace-all') textAttrs = `fill="${traceColor}"`;  // Nét liền mờ
+                        const isTrace = (rowStyle === 'trace-all');
+                        const textAttrs = getTraceTextAttrs(textColor, isTrace);
                         svgHtml += `<text x="${modelX}" y="${baselineY}" xml:space="preserve" font-family="'${fontSelect}', cursive" font-size="${fontSize}" dominant-baseline="alphabetic" ${textAttrs}>${lineText}</text>`;
                     }
                 }

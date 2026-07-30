@@ -148,6 +148,14 @@
         <!-- Khoảng cách từ do font chữ HP001 tự xử lý theo chuẩn BGD -->
 
         <div class="form-group">
+            <label>Kiểu nét tập đồ</label>
+            <select id="select-trace-style" onchange="updateGrid()">
+                <option value="solid" selected>Nét liền mờ (Hiện tại)</option>
+                <option value="dashed">Nét đứt (Truyền thống)</option>
+            </select>
+        </div>
+
+        <div class="form-group">
             <label>Nét bút tập đồ (khi in)</label>
             <select id="select-trace-pen" onchange="updateGrid()">
                 <option value="0.3mm">Bút chì mảnh (0.3mm)</option>
