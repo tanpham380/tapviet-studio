@@ -179,16 +179,15 @@ function processFloatingInput() {
  * compositionstart/end để biết khi nào IME đang gõ dở dấu tiếng Việt.
  * Trong lúc composition: chỉ lưu nội dung, KHÔNG rebuild DOM / di chuyển
  * input (sẽ phá composition → mất dấu + gạch chân không biến mất).
+ *
+ * LƯU Ý QUAN TRỌNG: KHÔNG được preventDefault composition của IME hệ thống
+ * (macOS Telex…). Chống lại IME sẽ khiến nó giữ text không commit →
+ * gõ không hiện gì, phải nhấn Enter mới ra. Chỉ cần THEO DÕI trạng thái.
  */
 let _imeComposing = false;
 
-floatingInput.addEventListener('compositionstart', (e) => {
-    if (telexEnabled) { e.preventDefault(); return; } // Telex tích hợp tự xử lý phím
+floatingInput.addEventListener('compositionstart', () => {
     _imeComposing = true;
-});
-
-floatingInput.addEventListener('compositionupdate', (e) => {
-    if (telexEnabled) e.preventDefault();
 });
 
 floatingInput.addEventListener('compositionend', () => {
@@ -226,11 +225,9 @@ floatingInput.addEventListener('input', (e) => {
 floatingInput.addEventListener('keydown', (e) => {
     // ===== BỘ GÕ TELEX TÍCH HỢP (telex.js) =====
     if (telexEnabled) {
-        // Chặn IME hệ thống (macOS Telex…) để tránh gạch chân composition
-        if (e.isComposing || e.keyCode === 229) {
-            e.preventDefault();
-            return;
-        }
+        // IME hệ thống (macOS Telex…) đang gõ → ĐỂ IME tự xử lý, không chặn.
+        // (Chặn = IME giữ text không commit → gõ không hiện, phải Enter mới ra)
+        if (e.isComposing || e.keyCode === 229) return;
         // Chữ cái → xử lý bằng engine Telex ngay trong app
         if (e.key.length === 1 && /[a-zA-Z]/.test(e.key)) {
             const r = telexProcessKey(floatingInput.value, floatingInput.selectionStart, e.key);
