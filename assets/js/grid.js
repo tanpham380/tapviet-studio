@@ -4,6 +4,151 @@
  * Phụ thuộc: state.js, fonts-config.js, utils.js, guideline.js, zoom.js, font.js
  */
 
+// ===== MÀU & HELPERS CHUNG CHO VIỆC RENDER TEXT =====
+const textColor = '#1e293b';  // Màu chữ mẫu
+const traceColor = '#cbd5e1'; // Màu chữ tập đồ (xám nhạt slate-300)
+
+/**
+ * Tạo text attributes — nét đứt hoặc nét liền mờ cho chữ tập đồ
+ */
+function getTraceTextAttrs(modelColor, isTrace, traceIsDashed) {
+    if (!isTrace) return `fill="${modelColor}"`;
+    if (traceIsDashed) {
+        return `fill="none" stroke="${traceColor}" stroke-dasharray="3,4" stroke-linecap="round"`;
+    }
+    return `fill="${traceColor}"`;
+}
+
+/**
+ * Phân tích rowStyle → { isTrace, traceIsDashed, copiesAreTrace, copiesAreDashed }
+ */
+function parseRowStyle(rs) {
+    if (rs === 'model-trace') return { isTrace: false, traceIsDashed: false, copiesAreTrace: true, copiesAreDashed: true };
+    if (rs === 'model-trace-solid') return { isTrace: false, traceIsDashed: false, copiesAreTrace: true, copiesAreDashed: false };
+    if (rs === 'model-empty') return { isTrace: false, traceIsDashed: false, copiesAreTrace: false, copiesAreDashed: false };
+    if (rs === 'trace-all') return { isTrace: true, traceIsDashed: true, copiesAreTrace: true, copiesAreDashed: true };
+    if (rs === 'trace-all-solid') return { isTrace: true, traceIsDashed: false, copiesAreTrace: true, copiesAreDashed: false };
+    // solid-all
+    return { isTrace: false, traceIsDashed: false, copiesAreTrace: false, copiesAreDashed: false };
+}
+
+/**
+ * Tạo HTML text cho MỘT dòng (theo chế độ câu / chữ cái + rowStyle)
+ * Dùng chung bởi updateGrid (build toàn trang) và liveUpdateRowText
+ * (cập nhật tại chỗ trong lúc IME composition — không rebuild DOM)
+ * @param {number} globalLineIdx — chỉ số dòng toàn cục
+ * @param {object} geo — { cellSize, gridType, fontSelect, fontSize, xPadding,
+ *   pageWidth, marginLeft, marginRight, marginTop, marginBottom, blockSize,
+ *   rowHeight, linesPerPage, hOffset }
+ * @returns {string} chuỗi HTML các <text> của dòng
+ */
+function buildRowTextHtml(globalLineIdx, geo) {
+    const lineText = lines[globalLineIdx];
+    const rowTop = geo.marginTop + (globalLineIdx % geo.linesPerPage) * geo.rowHeight;
+    const rowBottom = rowTop + geo.blockSize;
+    const baselineY = rowBottom;
+    const textX = geo.marginLeft + geo.hOffset;
+    let html = '';
+
+    if (lineText !== undefined && lineText !== '') {
+        const practiceMode = document.getElementById('practice-mode-select').value;
+        const rowStyle = document.getElementById('row-style-select').value;
+        const rowInfo = parseRowStyle(rowStyle);
+
+        if (practiceMode === 'letter') {
+            const firstNonSpaceIdx = lineText.search(/\S/);
+            if (firstNonSpaceIdx !== -1) {
+                const char = lineText.charAt(firstNonSpaceIdx);
+                const leadingSpaces = firstNonSpaceIdx;
+                const interval = parseInt(document.getElementById('letter-interval-select').value) || 5;
+                const startCol = (geo.marginLeft > 0 ? 5 : 0) + leadingSpaces;
+                const charWidth = getTextWidth(char, `'${geo.fontSelect}', cursive`, geo.fontSize);
+                let col = startCol, count = 0;
+                while (true) {
+                    const x = col * geo.cellSize + geo.hOffset + geo.xPadding;
+                    if (x + charWidth > geo.pageWidth - geo.marginRight) break;
+                    const isFirst = (count === 0);
+                    if (rowStyle === 'model-empty') { if (!isFirst) continue; }
+                    const isTrace = rowInfo.isTrace || (!isFirst && rowInfo.copiesAreTrace);
+                    const isDashed = rowInfo.isTrace ? rowInfo.traceIsDashed : (!isFirst && rowInfo.copiesAreDashed);
+                    const textAttrs = getTraceTextAttrs(textColor, isTrace, isDashed);
+                    html += `<text x="${x}" y="${baselineY}" xml:space="preserve" font-family="'${geo.fontSelect}', cursive" font-size="${geo.fontSize}" dominant-baseline="alphabetic" ${textAttrs}>${char}</text>`;
+                    count++;
+                    col += interval;
+                }
+            }
+        } else {
+            const fullWidth = getTextWidth(lineText || '', `'${geo.fontSelect}', cursive`, geo.fontSize);
+            if (fullWidth === 0) return '';
+            const modelX = textX + geo.xPadding;
+            if (rowInfo.copiesAreTrace) {
+                const firstAttrs = rowInfo.isTrace
+                    ? getTraceTextAttrs(textColor, true, rowInfo.traceIsDashed)
+                    : getTraceTextAttrs(textColor, false, false);
+                const traceAttrs = getTraceTextAttrs(textColor, true, rowInfo.copiesAreDashed);
+                const copyStep = Math.ceil(fullWidth / geo.cellSize) * geo.cellSize + (2 * geo.cellSize);
+                html += `<text x="${modelX}" y="${baselineY}" xml:space="preserve" font-family="'${geo.fontSelect}', cursive" font-size="${geo.fontSize}" dominant-baseline="alphabetic" ${firstAttrs}>${lineText}</text>`;
+                let copyIndex = 1;
+                while (true) {
+                    const x = textX + (copyStep * copyIndex) + geo.xPadding;
+                    if (x + fullWidth > geo.pageWidth - geo.marginRight) break;
+                    html += `<text x="${x}" y="${baselineY}" xml:space="preserve" font-family="'${geo.fontSelect}', cursive" font-size="${geo.fontSize}" dominant-baseline="alphabetic" ${traceAttrs}>${lineText}</text>`;
+                    copyIndex++;
+                }
+            } else {
+                const textAttrs = getTraceTextAttrs(textColor, rowInfo.isTrace, rowInfo.traceIsDashed);
+                html += `<text x="${modelX}" y="${baselineY}" xml:space="preserve" font-family="'${geo.fontSelect}', cursive" font-size="${geo.fontSize}" dominant-baseline="alphabetic" ${textAttrs}>${lineText}</text>`;
+            }
+        }
+    }
+    return html;
+}
+
+/**
+ * Cập nhật NHANH text của một dòng trên SVG tại chỗ — KHÔNG rebuild DOM,
+ * KHÔNG di chuyển floating input.
+ * Dùng trong lúc IME composition (macOS Telex…) để chữ hiện ngay khi gõ dở
+ * mà vẫn không phá composition (input là thẻ HTML nằm ngoài <svg>).
+ * @param {number} globalLineIdx
+ */
+function liveUpdateRowText(globalLineIdx) {
+    if (globalLineIdx === null || globalLineIdx === undefined || globalLineIdx < 0) return;
+    const cellSize = parseInt(sliderCellSize.value);
+    const gridType = parseInt(document.getElementById('grid-type-select').value);
+    const fontSelect = document.getElementById('font-family-select').value;
+    const fontSize = Math.round(cellSize * getFontMultiplier(fontSelect) * fontSizeScale);
+    const xPadding = cellSize * 0.15;
+    const isLandscape = document.getElementById('orientation-select').value === 'landscape';
+    const pageWidth = isLandscape ? 1123 : 794;
+    const pageHeight = isLandscape ? 794 : 1123;
+    const showRedLine = document.getElementById('check-show-red-line').checked;
+    const marginLeft = showRedLine ? (cellSize * 5) : 0;
+    const marginRight = showRedLine ? (cellSize * 3) : (cellSize * 1);
+    const blockSize = cellSize * gridType;
+    let rowHeight = blockSize;
+    if (rowHeight === 0) rowHeight = fontSize * 1.6;
+    const effectiveCells = gridType !== 0 ? gridType : 5;
+    const marginTop = cellSize * effectiveCells;
+    const marginBottom = cellSize * effectiveCells;
+    const gridHeight = pageHeight - marginTop - marginBottom;
+    const linesPerPage = Math.floor(gridHeight / rowHeight);
+    const geo = { cellSize, gridType, fontSelect, fontSize, xPadding, pageWidth, marginLeft, marginRight, marginTop, marginBottom, blockSize, rowHeight, linesPerPage, hOffset: 0 };
+
+    const pageIndex = Math.floor(globalLineIdx / geo.linesPerPage);
+    const pageEl = document.querySelectorAll('.a4-page')[pageIndex];
+    if (!pageEl) return;
+    const svg = pageEl.querySelector('svg');
+    if (!svg) return;
+
+    let g = svg.querySelector(`g[data-row="${globalLineIdx}"]`);
+    if (!g) {
+        g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('data-row', globalLineIdx);
+        svg.appendChild(g); // text nằm trên lưới (z-order tự nhiên)
+    }
+    g.innerHTML = buildRowTextHtml(globalLineIdx, geo);
+}
+
 /**
  * Hàm render TRUNG TÂM — vẽ lại toàn bộ các trang A4 dưới dạng SVG
  * Tính toán: kích thước ô, số dòng/trang, số trang, màu sắc, kiểu nét,
@@ -136,81 +281,13 @@ function updateGrid() {
             }
 
             const globalLineIdx = p * linesPerPage + r;
-            const lineText = lines[globalLineIdx];
-            const baselineY = rowBottom;
-            const textX = marginLeft + hOffset;
-
-            // Helper: tạo text attributes — nét đứt hoặc nét liền mờ
-            function getTraceTextAttrs(modelColor, isTrace, traceIsDashed) {
-                if (!isTrace) return `fill="${modelColor}"`;
-                if (traceIsDashed) {
-                    return `fill="none" stroke="${traceColor}" stroke-dasharray="3,4" stroke-linecap="round"`;
-                }
-                return `fill="${traceColor}"`;
-            }
-
-            // Helper: phân tích rowStyle → { isTrace, traceIsDashed }
-            const rowStyle = document.getElementById('row-style-select').value;
-            function parseRowStyle(rs) {
-                if (rs === 'model-trace') return { isTrace: false, traceIsDashed: false, copiesAreTrace: true, copiesAreDashed: true };
-                if (rs === 'model-trace-solid') return { isTrace: false, traceIsDashed: false, copiesAreTrace: true, copiesAreDashed: false };
-                if (rs === 'model-empty') return { isTrace: false, traceIsDashed: false, copiesAreTrace: false, copiesAreDashed: false };
-                if (rs === 'trace-all') return { isTrace: true, traceIsDashed: true, copiesAreTrace: true, copiesAreDashed: true };
-                if (rs === 'trace-all-solid') return { isTrace: true, traceIsDashed: false, copiesAreTrace: true, copiesAreDashed: false };
-                // solid-all
-                return { isTrace: false, traceIsDashed: false, copiesAreTrace: false, copiesAreDashed: false };
-            }
-            const rowInfo = parseRowStyle(rowStyle);
-
-            if (lineText !== undefined && lineText !== '') {
-                const practiceMode = document.getElementById('practice-mode-select').value;
-
-                if (practiceMode === 'letter') {
-                    const firstNonSpaceIdx = lineText.search(/\S/);
-                    if (firstNonSpaceIdx !== -1) {
-                        const char = lineText.charAt(firstNonSpaceIdx);
-                        const leadingSpaces = firstNonSpaceIdx;
-                        const interval = parseInt(document.getElementById('letter-interval-select').value) || 5;
-                        const startCol = (showRedLine ? 5 : 0) + leadingSpaces;
-                        const charWidth = getTextWidth(char, `'${fontSelect}', cursive`, fontSize);
-                        let col = startCol, count = 0;
-                        while (true) {
-                            const x = col * cellSize + hOffset + xPadding;
-                            if (x + charWidth > pageWidth - marginRight) break;
-                            const isFirst = (count === 0);
-                            if (rowStyle === 'model-empty') { if (!isFirst) continue; }
-                            const isTrace = rowInfo.isTrace || (!isFirst && rowInfo.copiesAreTrace);
-                            const isDashed = rowInfo.isTrace ? rowInfo.traceIsDashed : (!isFirst && rowInfo.copiesAreDashed);
-                            const textAttrs = getTraceTextAttrs(textColor, isTrace, isDashed);
-                            svgHtml += `<text x="${x}" y="${baselineY}" xml:space="preserve" font-family="'${fontSelect}', cursive" font-size="${fontSize}" dominant-baseline="alphabetic" ${textAttrs}>${char}</text>`;
-                            count++;
-                            col += interval;
-                        }
-                    }
-                } else {
-                    const fullWidth = getTextWidth(lineText || '', `'${fontSelect}', cursive`, fontSize);
-                    if (fullWidth === 0) continue;
-                    const modelX = textX + xPadding;
-                    if (rowInfo.copiesAreTrace) {
-                        const firstAttrs = rowInfo.isTrace
-                            ? getTraceTextAttrs(textColor, true, rowInfo.traceIsDashed)
-                            : getTraceTextAttrs(textColor, false, false);
-                        const traceAttrs = getTraceTextAttrs(textColor, true, rowInfo.copiesAreDashed);
-                        const copyStep = Math.ceil(fullWidth / cellSize) * cellSize + (2 * cellSize);
-                        svgHtml += `<text x="${modelX}" y="${baselineY}" xml:space="preserve" font-family="'${fontSelect}', cursive" font-size="${fontSize}" dominant-baseline="alphabetic" ${firstAttrs}>${lineText}</text>`;
-                        let copyIndex = 1;
-                        while (true) {
-                            const x = textX + (copyStep * copyIndex) + xPadding;
-                            if (x + fullWidth > pageWidth - marginRight) break;
-                            svgHtml += `<text x="${x}" y="${baselineY}" xml:space="preserve" font-family="'${fontSelect}', cursive" font-size="${fontSize}" dominant-baseline="alphabetic" ${traceAttrs}>${lineText}</text>`;
-                            copyIndex++;
-                        }
-                    } else {
-                        const textAttrs = getTraceTextAttrs(textColor, rowInfo.isTrace, rowInfo.traceIsDashed);
-                        svgHtml += `<text x="${modelX}" y="${baselineY}" xml:space="preserve" font-family="'${fontSelect}', cursive" font-size="${fontSize}" dominant-baseline="alphabetic" ${textAttrs}>${lineText}</text>`;
-                    }
-                }
-            }
+            // Bọc text mỗi dòng trong <g data-row> để liveUpdateRowText
+            // có thể cập nhật tại chỗ khi IME composition (không đụng input)
+            svgHtml += `<g data-row="${globalLineIdx}">` + buildRowTextHtml(globalLineIdx, {
+                cellSize, gridType, fontSelect, fontSize, xPadding,
+                pageWidth, marginLeft, marginRight, marginTop, marginBottom,
+                blockSize, rowHeight, linesPerPage, hOffset
+            }) + `</g>`;
         }
 
         let overlaysHtml = '';

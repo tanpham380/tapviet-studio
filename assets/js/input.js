@@ -205,9 +205,12 @@ floatingInput.addEventListener('input', (e) => {
     // ★ Bộ gõ tiếng Việt (Telex/VNI qua IME hệ điều hành):
     //   khi IME đang soạn dấu (composition), KHÔNG được rebuild DOM /
     //   di chuyển input — sẽ làm hỏng quá trình gõ dấu.
-    //   Chỉ cập nhật nội dung, đợi composition kết thúc mới render lại.
+    //   Chỉ cập nhật nội dung + cập nhật NHANH text trên SVG tại chỗ
+    //   (liveUpdateRowText không đụng input → vẫn an toàn với IME),
+    //   chữ hiện ngay trên trang trong lúc đang gõ dở.
     if (e.isComposing || _imeComposing) {
         lines[activeRow] = text;
+        liveUpdateRowText(activeRow);
         return;
     }
 
