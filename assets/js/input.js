@@ -103,9 +103,20 @@ function positionInputAtRow(rowIndex) {
  * - Trong chế độ "câu": auto-wrap khi text vượt quá độ rộng trang
  * - Tái render grid + tái định vị input sau mỗi lần gõ
  */
-floatingInput.addEventListener('input', () => {
+floatingInput.addEventListener('input', (e) => {
     if (activeRow === null) return;
     const text = floatingInput.value;
+
+    // ★ Bộ gõ tiếng Việt (Telex/VNI qua IME hệ điều hành):
+    //   khi IME đang soạn dấu (composition), KHÔNG được rebuild DOM /
+    //   di chuyển input — sẽ làm hỏng quá trình gõ dấu.
+    //   Chỉ cập nhật nội dung, đợi sự kiện input cuối (isComposing=false)
+    //   mới render lại.
+    if (e.isComposing) {
+        lines[activeRow] = text;
+        return;
+    }
+
     const fontSelect = document.getElementById('font-family-select').value;
     const cellSize = parseInt(sliderCellSize.value);
 
@@ -178,6 +189,11 @@ floatingInput.addEventListener('input', () => {
  * - Escape: ẩn input
  */
 floatingInput.addEventListener('keydown', (e) => {
+    // ★ Bộ gõ tiếng Việt: bỏ qua toàn bộ xử lý phím khi IME đang soạn thảo
+    //   (vd: macOS Telex dùng composition để tổ hợp dấu, phím Backspace/
+    //   Enter trong lúc này là của IME, không phải của ứng dụng)
+    if (e.isComposing || e.keyCode === 229) return;
+
     if (e.key === 'Enter') {
         e.preventDefault();
         const nextRow = activeRow + 1;
