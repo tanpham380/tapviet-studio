@@ -1,46 +1,18 @@
 /**
- * font.js — Quản lý font chữ HP001 và chế độ cỡ chữ
+ * font.js — Quản lý font chữ và chế độ cỡ chữ
  * TapViet Studio
- * Phụ thuộc: state.js, utils.js, guideline.js, grid.js (autoCalibrate)
+ * Phụ thuộc: state.js, fonts-config.js, utils.js, guideline.js, grid.js (autoCalibrate)
+ *
+ * ★ Mọi thông tin font (tên, file, hệ số nhân, nét nối, map 4↔5 hàng)
+ *   được khai báo tập trung trong fonts-config.js → FONT_REGISTRY.
  */
 
 /**
- * Tải trước tất cả biến thể font HP001 để tránh layout shift
+ * Tải trước tất cả font đã đăng ký để tránh layout shift
  */
 async function loadAllFonts() {
-    const fonts = [
-        'HP001 4 hàng thường', 'HP001 4 hàng đậm', 'HP001 4 hàng thanh đậm', 'HP001 4 hàng đậm nét',
-        'HP001 4 hàng thanh đậm chưa', 'HP001 4 hàng đậm nét chưa', 'HP001 TD 4 hàng',
-        'HP001 5 hàng thường', 'HP001 5 hàng đậm', 'HP001 5 hàng thanh đậm', 'HP001 5 hàng đậm nét',
-    ];
+    const fonts = Object.keys(FONT_REGISTRY);
     await Promise.allSettled(fonts.map(f => document.fonts.load(`12px "${f}"`)));
-}
-
-/**
- * Map font giữa 4 hàng và 5 hàng — giữ nguyên kiểu chữ (thường, đậm, …)
- * @param {string} fontName — tên font hiện tại
- * @param {'small'|'large'} targetSize — cỡ đích
- * @returns {string} tên font phù hợp với cỡ đích
- */
-function mapFontBetweenSizes(fontName, targetSize) {
-    if (targetSize === 'small') {
-        if (fontName.includes('5 hàng')) {
-            const variant = fontName.replace('5 hàng', '4 hàng').replace('5 hang', '4 hang');
-            const select = document.getElementById('font-family-select');
-            for (const opt of select.options) {
-                if (opt.value === variant) return variant;
-            }
-        }
-        return fontName;
-    }
-    if (fontName.includes('4 hàng') || fontName.includes('4 hang') || fontName.includes('HP001 TD')) {
-        const variant = fontName.replace('4 hàng', '5 hàng').replace('4 hang', '5 hang');
-        const select = document.getElementById('font-family-select');
-        for (const opt of select.options) {
-            if (opt.value === variant) return variant;
-        }
-    }
-    return 'HP001 5 hàng thường';
 }
 
 /**
@@ -62,8 +34,21 @@ function updateFontSizeMode() {
 
 /**
  * Xử lý khi người dùng chọn font trực tiếp từ dropdown
+ * - Font có hasOwnGrid (glyph tự kẻ sẵn ô ly, vd: UNITapviet_5_ly):
+ *   tự chuyển lưới sang "Không hiện ô ly" (grid=0) để tránh trùng kẻ
+ * - Font thường: giữ nguyên lưới người dùng đang chọn
  */
 function updateFontFamilySelect() {
+    const fontSelect = document.getElementById('font-family-select').value;
+    const gridSelect = document.getElementById('grid-type-select');
+
+    if (fontHasOwnGrid(fontSelect)) {
+        if (gridSelect.value !== '0') gridSelect.value = '0';
+    } else if (gridSelect.value === '0' && gridSelect.querySelector('option[value="4"]')) {
+        // Font không tự kẻ ô ly → quay lại lưới mặc định (4 ô ly) nếu đang ở "Không hiện ô ly"
+        gridSelect.value = '4';
+    }
+
     applyMinLineGap();
     updateGrid();
     if (activeRow !== null) positionInputAtRow(activeRow);

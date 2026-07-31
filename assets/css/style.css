@@ -13,6 +13,8 @@
 @font-face { font-family: 'HP001 4 hàng thanh đậm chưa'; src: url('../fonts/HP001-4-hang-thanh-dam-chua.ttf') format('truetype'); font-display: swap; }
 @font-face { font-family: 'HP001 4 hàng đậm nét chưa'; src: url('../fonts/HP001-4-hang-dam-net-chua.ttf') format('truetype'); font-display: swap; }
 @font-face { font-family: 'HP001 TD 4 hàng'; src: url('../fonts/HP001-TD-4-hang.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'UNI Tap Viet 0'; src: url('../fonts/UNITapviet_0_ly.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'UNI Tap Viet 5'; src: url('../fonts/UNITapviet_5_ly.ttf') format('truetype'); font-display: swap; }
 
 
 /* === CSS VARIABLES === */

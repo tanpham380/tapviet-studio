@@ -1,7 +1,7 @@
 /**
  * grid.js — Render ô ly và văn bản lên SVG
  * TapViet Studio
- * Phụ thuộc: state.js, utils.js, guideline.js, zoom.js, font.js (mapFontBetweenSizes)
+ * Phụ thuộc: state.js, fonts-config.js, utils.js, guideline.js, zoom.js, font.js
  */
 
 /**
@@ -18,7 +18,9 @@ function updateGrid() {
     const fontSelect = document.getElementById('font-family-select').value;
 
     // ★ Áp dụng fontSizeScale để chữ to/nhỏ theo đúng tỷ lệ
-    const fontSize = Math.round(cellSize * fontMultiplier * fontSizeScale);
+    //   Dùng hệ số nhân RIÊNG của từng font (fonts-config.js) —
+    //   font nối nét có thể cần multiplier khác để vừa ô ly
+    const fontSize = Math.round(cellSize * getFontMultiplier(fontSelect) * fontSizeScale);
     const xPadding = cellSize * 0.15;
 
     // Màu chữ tập đồ dùng cho chữ mẫu + tập đồ và tập đồ toàn bộ
@@ -52,7 +54,7 @@ function updateGrid() {
     let rowHeight = blockSize;
     // Khi không có ô ly (gridType=0): dùng mặc định theo font
     if (rowHeight === 0) {
-        const fallbackFontSize = Math.round(cellSize * fontMultiplier * fontSizeScale);
+        const fallbackFontSize = Math.round(cellSize * getFontMultiplier(fontSelect) * fontSizeScale);
         rowHeight = fallbackFontSize * 1.6;
     }
 
@@ -244,16 +246,12 @@ function updateGridType() {
     const fontSelect = document.getElementById('font-family-select');
     const currentFont = fontSelect.value;
 
-    const is4LineFont = currentFont.includes('4 hàng') || currentFont.includes('4 hang') ||
-                        currentFont.includes('HP001 TD');
-
-    // Khi đổi loại lưới, chỉ map font giữa 4-hàng ↔ 5-hàng
-    // KHÔNG thay đổi fontSizeScale hay font-size-mode (người dùng tự chọn cỡ chữ)
-    if (gridType === "5") {
-        if (is4LineFont) fontSelect.value = mapFontBetweenSizes(currentFont, 'large');
-    } else if (gridType === "4") {
-        if (!is4LineFont) fontSelect.value = mapFontBetweenSizes(currentFont, 'small');
-    }
+    // ★ Map font theo lưới qua registry (fonts-config.js):
+    //   - HP001: 4-hàng ↔ 5-hàng tự map, giữ nguyên kiểu chữ
+    //   - Font nối nét chỉ có 1 bản → mapFontForGrid trả về chính nó
+    //   KHÔNG thay đổi fontSizeScale hay font-size-mode (người dùng tự chọn cỡ chữ)
+    const mapped = mapFontForGrid(currentFont, gridType);
+    if (mapped !== currentFont) fontSelect.value = mapped;
 
     applyMinLineGap();
     autoCalibrate();

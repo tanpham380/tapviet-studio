@@ -19,17 +19,20 @@ tapviet-studio/
 │   │   └── style.css          # Tuỳ chỉnh giao diện
 │   ├── js/
 │   │   ├── state.js           # Biến toàn cục + DOM refs
+│   │   ├── fonts-config.js    # FONT_REGISTRY — đăng ký mọi font tập trung
 │   │   ├── utils.js           # Hàm tiện ích (getTextWidth)
 │   │   ├── guideline.js       # Nội dung bảng chiều cao chữ
 │   │   ├── print.js           # In ấn (printPage)
-│   │   ├── font.js            # Load font HP001 + cỡ chữ
+│   │   ├── font.js            # Load font + cỡ chữ (đọc từ FONT_REGISTRY)
 │   │   ├── zoom.js            # Thu phóng + auto-fit
 │   │   ├── grid.js            # Render khung ô ly + SVG text
 │   │   ├── input.js           # Nhập liệu tương tác
 │   │   └── main.js            # Khởi tạo
 │   └── fonts/
 │       ├── HP001-4-hang-*.ttf     # Font HP001 4 hàng (cỡ nhỏ)
-│       └── HP001-5-hang-*.ttf     # Font HP001 5 hàng (cỡ to)
+│       ├── HP001-5-hang-*.ttf     # Font HP001 5 hàng (cỡ to)
+│       ├── UNITapviet_0_ly.ttf    # UNI Tap Viet (không ô ly)
+│       └── UNITapviet_5_ly.ttf    # UNI Tap Viet (kẻ sẵn 5 ô ly trong glyph)
 ├── index.html                 # Entry point — HTML + gọi assets
 ├── .github/
 │   ├── instructions/           # Agent instructions
@@ -228,6 +231,31 @@ Nếu font render thiếu hoặc lỗi các ký tự trên → font không hỗ 
 ```
 
 > Luôn dùng `font-display: swap` và mỗi `@font-face` chỉ 1 file `url()` duy nhất.
+
+### Font Registry (bắt buộc khi thêm font mới)
+
+> **THÊM FONT MỚI (kể cả font nối nét) PHẢI ĐĂNG KÝ VÀO `assets/js/fonts-config.js` → `FONT_REGISTRY`.**
+
+Mọi thông tin font (tên, file, hệ số nhân, có nét nối hay không, map 4↔5 hàng)
+được khai báo tập trung tại `FONT_REGISTRY`. Các file khác **KHÔNG được hardcode
+tên font** — phải dùng helper:
+
+| Helper | Chức năng |
+|--------|-----------|
+| `getFontConfig(name)` | Lấy config font (null nếu chưa đăng ký) |
+| `getFontMultiplier(name)` | Hệ số nhân riêng của font (mặc định 2.5) |
+| `isConnectedFont(name)` | Font có nét nối (chữ viết liền mạch) hay không |
+| `mapFontForGrid(name, gridType)` | Map 4-hàng ↔ 5-hàng khi đổi lưới; font không có variant → giữ nguyên |
+| `getFontsForGrid(gridType)` | Danh sách font tương thích lưới (dropdown động) |
+
+**Khi thêm font nối nét cần làm 4 bước:**
+1. Đặt file TTF vào `assets/fonts/` (đặt tên `ten-font-{so-hang}-hang-{kieu}.ttf`)
+2. Khai báo `@font-face` trong `assets/css/style.css` (mỗi font 1 `url()`, `font-display: swap`)
+3. Thêm `<option>` vào `<select id="font-family-select">` trong `index.html`
+4. Thêm entry vào `FONT_REGISTRY` trong `assets/js/fonts-config.js`
+   - `multiplier` phải hiệu chỉnh sao cho chữ nằm vừa ô ly (HP001 = 2.5)
+   - `connected: true` nếu font có nét nối
+   - `mapToGrid5`/`mapToGrid4` = null nếu font chỉ có 1 bản (lưới khác vẫn dùng font đó)
 
 ---
 

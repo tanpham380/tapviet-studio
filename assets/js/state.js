@@ -11,10 +11,10 @@ const sliderCellSize = document.getElementById('slider-cell-size');
 const valCellSize = document.getElementById('val-cell-size');
 
 // ===== GLOBAL STATE =====
-/** Hệ số nhân giữa kích thước ô ly và cỡ chữ (font-size) — 2.5 để chữ vừa đúng ô ly theo chuẩn Bộ GD */
-const fontMultiplier = 2.5;
-
-/** Tỷ lệ phóng to chữ: 1.0 = cỡ nhỏ (1 ô ly), 2.0 = cỡ to (2 ô ly) */
+/**
+ * Tỷ lệ phóng to chữ: 1.0 = cỡ nhỏ (1 ô ly), 2.0 = cỡ to (2 ô ly)
+ * Hệ số nhân font (2.5 mặc định) giờ nằm trong fonts-config.js → getFontMultiplier()
+ */
 let fontSizeScale = 2.0;
 
 /** Mức zoom người dùng chọn (0.5 – 2.0) */

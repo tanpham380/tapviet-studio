@@ -72,7 +72,8 @@ function positionInputAtRow(rowIndex) {
     if (!pos) return;
 
     // ★ Dùng fontSizeScale cho font — grid không scale
-    const fontSize = Math.round(cellSize * fontMultiplier * fontSizeScale);
+    //   Hệ số nhân riêng của từng font (fonts-config.js)
+    const fontSize = Math.round(cellSize * getFontMultiplier(fontSelect) * fontSizeScale);
     // Baseline = đỉnh dòng + blockSize (grid không scale)
     const baselineY = pos.top + blockSize;
     const inputTop = baselineY - fontSize;
@@ -96,32 +97,23 @@ function positionInputAtRow(rowIndex) {
     floatingInput.style.boxSizing = 'border-box';
 }
 
-// ===== INPUT EVENT — REAL-TIME TYPING =====
+// ===== PROCESS FLOATING INPUT (dùng chung: input event + Telex) =====
 /**
- * Xử lý gõ phím real-time:
+ * Xử lý nội dung hiện tại của floating input:
  * - Cập nhật lines[activeRow] với nội dung hiện tại
  * - Trong chế độ "câu": auto-wrap khi text vượt quá độ rộng trang
- * - Tái render grid + tái định vị input sau mỗi lần gõ
+ * - Tái render grid + tái định vị input
  */
-floatingInput.addEventListener('input', (e) => {
+function processFloatingInput() {
     if (activeRow === null) return;
     const text = floatingInput.value;
-
-    // ★ Bộ gõ tiếng Việt (Telex/VNI qua IME hệ điều hành):
-    //   khi IME đang soạn dấu (composition), KHÔNG được rebuild DOM /
-    //   di chuyển input — sẽ làm hỏng quá trình gõ dấu.
-    //   Chỉ cập nhật nội dung, đợi sự kiện input cuối (isComposing=false)
-    //   mới render lại.
-    if (e.isComposing) {
-        lines[activeRow] = text;
-        return;
-    }
 
     const fontSelect = document.getElementById('font-family-select').value;
     const cellSize = parseInt(sliderCellSize.value);
 
     // ★ Dùng fontSizeScale cho text width measurement
-    const fontSize = Math.round(cellSize * fontMultiplier * fontSizeScale);
+    //   Hệ số nhân riêng của từng font (fonts-config.js)
+    const fontSize = Math.round(cellSize * getFontMultiplier(fontSelect) * fontSizeScale);
 
     const isLandscape = document.getElementById('orientation-select').value === 'landscape';
     const pageWidth = isLandscape ? 1123 : 794;
@@ -178,6 +170,49 @@ floatingInput.addEventListener('input', (e) => {
     floatingInput.style.display = 'block';
     floatingInput.focus();
     floatingInput.setSelectionRange(cursorPos, cursorPos);
+}
+
+// ===== IME COMPOSITION (bộ gõ hệ thống: macOS Telex, Unikey…) =====
+/**
+ * Theo dõi trạng thái soạn dấu (composition) của IME hệ điều hành.
+ * Safari KHÔNG hỗ trợ e.isComposing trên sự kiện input → phải dùng
+ * compositionstart/end để biết khi nào IME đang gõ dở dấu tiếng Việt.
+ * Trong lúc composition: chỉ lưu nội dung, KHÔNG rebuild DOM / di chuyển
+ * input (sẽ phá composition → mất dấu + gạch chân không biến mất).
+ */
+let _imeComposing = false;
+
+floatingInput.addEventListener('compositionstart', (e) => {
+    if (telexEnabled) { e.preventDefault(); return; } // Telex tích hợp tự xử lý phím
+    _imeComposing = true;
+});
+
+floatingInput.addEventListener('compositionupdate', (e) => {
+    if (telexEnabled) e.preventDefault();
+});
+
+floatingInput.addEventListener('compositionend', () => {
+    _imeComposing = false;
+    // Đảm bảo grid cập nhật text cuối cùng sau khi composition kết thúc
+    setTimeout(() => {
+        if (activeRow !== null && !_isRebuilding) processFloatingInput();
+    }, 0);
+});
+
+floatingInput.addEventListener('input', (e) => {
+    if (activeRow === null) return;
+    const text = floatingInput.value;
+
+    // ★ Bộ gõ tiếng Việt (Telex/VNI qua IME hệ điều hành):
+    //   khi IME đang soạn dấu (composition), KHÔNG được rebuild DOM /
+    //   di chuyển input — sẽ làm hỏng quá trình gõ dấu.
+    //   Chỉ cập nhật nội dung, đợi composition kết thúc mới render lại.
+    if (e.isComposing || _imeComposing) {
+        lines[activeRow] = text;
+        return;
+    }
+
+    processFloatingInput();
 });
 
 // ===== KEYBOARD NAVIGATION =====
@@ -189,7 +224,29 @@ floatingInput.addEventListener('input', (e) => {
  * - Escape: ẩn input
  */
 floatingInput.addEventListener('keydown', (e) => {
-    // ★ Bộ gõ tiếng Việt: bỏ qua toàn bộ xử lý phím khi IME đang soạn thảo
+    // ===== BỘ GÕ TELEX TÍCH HỢP (telex.js) =====
+    if (telexEnabled) {
+        // Chặn IME hệ thống (macOS Telex…) để tránh gạch chân composition
+        if (e.isComposing || e.keyCode === 229) {
+            e.preventDefault();
+            return;
+        }
+        // Chữ cái → xử lý bằng engine Telex ngay trong app
+        if (e.key.length === 1 && /[a-zA-Z]/.test(e.key)) {
+            const r = telexProcessKey(floatingInput.value, floatingInput.selectionStart, e.key);
+            if (r) {
+                e.preventDefault();
+                floatingInput.value = r.value;
+                floatingInput.setSelectionRange(r.cursor, r.cursor);
+                processFloatingInput();
+                return;
+            }
+        }
+        // Phím khác (space, dấu câu…) → reset trạng thái hủy Telex
+        if (e.key.length === 1) telexSuppress = false;
+    }
+
+    // ★ Bộ gõ tiếng Việt hệ thống: bỏ qua toàn bộ xử lý phím khi IME đang soạn thảo
     //   (vd: macOS Telex dùng composition để tổ hợp dấu, phím Backspace/
     //   Enter trong lúc này là của IME, không phải của ứng dụng)
     if (e.isComposing || e.keyCode === 229) return;
